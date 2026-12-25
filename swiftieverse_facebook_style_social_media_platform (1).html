@@ -100,24 +100,41 @@
 
   <script>
     // =========================================================================
-    // 1. ERAS CONFIGURATION & PRESETS
+    // 1. ERAS CONFIGURATION & PRESETS (ALL 12 IN EXACT CHRONOLOGICAL ORDER)
     // =========================================================================
     const ERAS = [
-      { id: 'lover',      name: 'Lover',      emoji: '🩷', color: '#ec4899', soft: '#fce7f3', dark: '#be185d', grad: 'linear-gradient(135deg, #f9a8d4 0%, #c084fc 50%, #7dd3fc 100%)' },
-      { id: 'folklore',   name: 'folklore',   emoji: '🪩', color: '#64748b', soft: '#f1f5f9', dark: '#334155', grad: 'linear-gradient(135deg, #94a3b8 0%, #cbd5e1 50%, #475569 100%)' },
-      { id: 'evermore',   name: 'evermore',   emoji: '🤎', color: '#b45309', soft: '#fef3c7', dark: '#78350f', grad: 'linear-gradient(135deg, #d97706 0%, #92400e 55%, #451a03 100%)' },
-      { id: 'midnights',  name: 'Midnights',  emoji: '🌙', color: '#4f46e5', soft: '#e0e7ff', dark: '#3730a3', grad: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6366f1 100%)' },
-      { id: '1989',       name: '1989',       emoji: '🩵', color: '#0ea5e9', soft: '#e0f2fe', dark: '#0369a1', grad: 'linear-gradient(135deg, #38bdf8 0%, #7dd3fc 50%, #0284c7 100%)' },
-      { id: 'reputation', name: 'reputation', emoji: '🐍', color: '#3f3f46', soft: '#e4e4e7', dark: '#18181b', grad: 'linear-gradient(135deg, #18181b 0%, #3f3f46 60%, #71717a 100%)' },
-      { id: 'red',        name: 'Red',        emoji: '🧣', color: '#dc2626', soft: '#fee2e2', dark: '#991b1b', grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 55%, #f59e0b 100%)' },
-      { id: 'fearless',   name: 'Fearless',   emoji: '💛', color: '#ca8a04', soft: '#fef9c3', dark: '#854d0e', grad: 'linear-gradient(135deg, #fde047 0%, #eab308 55%, #a16207 100%)' },
-      { id: 'speaknow',   name: 'Speak Now',  emoji: '💜', color: '#9333ea', soft: '#f3e8ff', dark: '#6b21a8', grad: 'linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #581c87 100%)' },
-      { id: 'ttpd',       name: 'TTPD',       emoji: '🤍', color: '#78716c', soft: '#f5f5f4', dark: '#44403c', grad: 'linear-gradient(135deg, #f5f5f4 0%, #d6d3d1 50%, #78716c 100%)' },
+      { id: 'debut',      name: 'Debut',      full: 'Taylor Swift (2006)',                 emoji: '🦋', color: '#20b2aa', soft: '#ccfbf1', dark: '#0f766e', grad: 'linear-gradient(135deg, #20b2aa 0%, #2ea48f 55%, #0f766e 100%)' },
+      { id: 'fearless',   name: 'Fearless',   full: 'Fearless (2008)',                     emoji: '💛', color: '#e5b80b', soft: '#fef9c3', dark: '#a16207', grad: 'linear-gradient(135deg, #fde047 0%, #e5b80b 55%, #f59e0b 100%)',
+        tv: { name: "Fearless (TV)", full: "Fearless (Taylor's Version) (2021)", emoji: '✨', color: '#d99b06', soft: '#fef3c7', dark: '#92400e', grad: 'linear-gradient(135deg, #fef08a 0%, #eab308 45%, #b45309 100%)' } },
+      { id: 'speaknow',   name: 'Speak Now',  full: 'Speak Now (2010)',                    emoji: '💜', color: '#8b5cf6', soft: '#f3e8ff', dark: '#6d28d9', grad: 'linear-gradient(135deg, #c4b5fd 0%, #8b5cf6 55%, #7c3aed 100%)',
+        tv: { name: "Speak Now (TV)", full: "Speak Now (Taylor's Version) (2023)", emoji: '🔮', color: '#7c3aed', soft: '#ede9fe', dark: '#4c1d95', grad: 'linear-gradient(135deg, #ddd6fe 0%, #7c3aed 50%, #4c1d95 100%)' } },
+      { id: 'red',        name: 'Red',        full: 'Red (2012)',                          emoji: '🧣', color: '#dc2626', soft: '#fee2e2', dark: '#991b1b', grad: 'linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%)',
+        tv: { name: "Red (TV)", full: "Red (Taylor's Version) (2021)", emoji: '🍁', color: '#991b1b', soft: '#fee2e2', dark: '#7f1d1d', grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 55%, #450a0a 100%)' } },
+      { id: '1989',       name: '1989',       full: '1989 (2014)',                         emoji: '🩵', color: '#38bdf8', soft: '#e0f2fe', dark: '#0284c7', grad: 'linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0284c7 100%)',
+        tv: { name: "1989 (TV)", full: "1989 (Taylor's Version) (2023)", emoji: '🕊️', color: '#0284c7', soft: '#e0f2fe', dark: '#075985', grad: 'linear-gradient(135deg, #bae6fd 0%, #38bdf8 40%, #0369a1 100%)' } },
+      { id: 'reputation', name: 'reputation', full: 'reputation (2017)',                   emoji: '🐍', color: '#1f2937', soft: '#e5e7eb', dark: '#111827', grad: 'linear-gradient(135deg, #111827 0%, #1f2937 60%, #9ca3af 100%)' },
+      { id: 'lover',      name: 'Lover',      full: 'Lover (2019)',                        emoji: '🩷', color: '#f472b6', soft: '#fce7f3', dark: '#be185d', grad: 'linear-gradient(135deg, #f9a8d4 0%, #f472b6 50%, #ec4899 100%)' },
+      { id: 'folklore',   name: 'folklore',   full: 'folklore (2020)',                     emoji: '🪩', color: '#6b7280', soft: '#f3f4f6', dark: '#374151', grad: 'linear-gradient(135deg, #9ca3af 0%, #6b7280 55%, #4b5563 100%)' },
+      { id: 'evermore',   name: 'evermore',   full: 'evermore (2020)',                     emoji: '🤎', color: '#c2410c', soft: '#ffedd5', dark: '#9a3412', grad: 'linear-gradient(135deg, #ea580c 0%, #c2410c 55%, #9a3412 100%)' },
+      { id: 'midnights',  name: 'Midnights',  full: 'Midnights (2022)',                    emoji: '🌙', color: '#312e81', soft: '#e0e7ff', dark: '#1e1b4b', grad: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%)' },
+      { id: 'ttpd',       name: 'TTPD',       full: 'The Tortured Poets Dept (2024)',      emoji: '🤍', color: '#78716c', soft: '#f5f5f4', dark: '#44403c', grad: 'linear-gradient(135deg, #f5f5f4 0%, #a8a29e 50%, #78716c 100%)' },
+      { id: 'tloas',      name: 'TLOAS',      full: 'The Life of a Showgirl (2025)',       emoji: '🧡', color: '#ea580c', soft: '#ffedd5', dark: '#0d9488', grad: 'linear-gradient(135deg, #ea580c 0%, #f97316 45%, #0d9488 100%)' },
     ];
     const ERA_MAP = Object.fromEntries(ERAS.map(e => [e.id, e]));
 
-    const COVER_PRESETS = ERAS.map(e => ({ label: e.name, css: e.grad }));
-    const AVATAR_COLORS = ['#ec4899', '#9333ea', '#4f46e5', '#0ea5e9', '#dc2626', '#ca8a04', '#64748b', '#b45309', '#3f3f46', '#10b981'];
+    // Helper to resolve an Era's active style (Original vs Taylor's Version)
+    function getEraStyle(eraId, useTV = false) {
+      const base = ERA_MAP[eraId] || ERA_MAP.lover;
+      if (useTV && base.tv) return { ...base, ...base.tv, isTV: true };
+      return { ...base, isTV: false };
+    }
+
+    const COVER_PRESETS = ERAS.flatMap(e => {
+      const list = [{ label: e.name, css: e.grad }];
+      if (e.tv) list.push({ label: e.tv.name, css: e.tv.grad });
+      return list;
+    });
+    const AVATAR_COLORS = ['#20b2aa', '#e5b80b', '#8b5cf6', '#dc2626', '#38bdf8', '#1f2937', '#f472b6', '#6b7280', '#c2410c', '#312e81', '#78716c', '#ea580c'];
 
     const REACTION_TYPES = [
       { key: 'like',    label: 'Like',    emoji: '👍', color: 'text-blue-600 dark:text-blue-400' },
@@ -334,11 +351,13 @@
       ];
 
       const stories = [
-        { id: 's1', userId: 'u_chloe', era: 'speaknow', caption: 'Vinyl shelf glow 💜', time: '2h ago' },
-        { id: 's2', userId: 'u_sofia', era: 'folklore', caption: 'Rainy cabin walk 🪩', time: '4h ago' },
-        { id: 's3', userId: 'u_jules', era: 'lover',    caption: '20 bracelets beaded! ✨', time: '5h ago' },
-        { id: 's4', userId: 'u_noah',  era: 'red',      caption: 'Autumn cider time 🧣', time: '7h ago' },
-        { id: 's5', userId: 'u_hannah',era: 'reputation',caption: 'Midnight drive 🐍', time: '9h ago' },
+        { id: 's0', userId: 'u_maya',  era: 'debut',      caption: 'Teardrops & teal 🦋',    time: '1h ago' },
+        { id: 's1', userId: 'u_chloe', era: 'speaknow',   caption: 'Vinyl shelf glow 💜',    time: '2h ago' },
+        { id: 's2', userId: 'u_sofia', era: 'folklore',   caption: 'Rainy cabin walk 🪩',    time: '4h ago' },
+        { id: 's3', userId: 'u_jules', era: 'lover',      caption: '20 bracelets beaded! ✨', time: '5h ago' },
+        { id: 's4', userId: 'u_noah',  era: 'red',        caption: 'Autumn cider time 🧣',   time: '7h ago' },
+        { id: 's5', userId: 'u_hannah',era: 'reputation', caption: 'Midnight drive 🐍',      time: '9h ago' },
+        { id: 's6', userId: 'u_maya',  era: 'tloas',      caption: 'Showgirl sparkle 🧡✨',   time: '10h ago' },
       ];
 
       const messages = [
@@ -367,6 +386,7 @@
         darkMode: false,
         mobileView: false,
         activeThemeEra: 'midnights',
+        taylorsVersion: false,
         bookmarks: ['p2'],
         users,
         posts,
@@ -376,7 +396,7 @@
       };
     }
 
-    const STORAGE_KEY = 'swiftieverse_fb_v1';
+    const STORAGE_KEY = 'swiftieverse_fb_v2';
     let state = loadState();
 
     function loadState() {
@@ -408,21 +428,31 @@
 
     function applyTheme() {
       const me = currentUser();
-      const eraObj = ERA_MAP[state.activeThemeEra] || (me ? ERA_MAP[me.favEra] : ERA_MAP.lover) || ERA_MAP.lover;
-      const accent = (me && state.activeThemeEra === me.favEra && me.accentColor) ? me.accentColor : eraObj.color;
+      const eraId = state.activeThemeEra || (me ? me.favEra : 'lover');
+      const eraObj = getEraStyle(eraId, state.taylorsVersion);
+      const accent = (me && state.activeThemeEra === me.favEra && !state.taylorsVersion && me.accentColor) ? me.accentColor : eraObj.color;
       document.documentElement.style.setProperty('--accent', accent);
       document.documentElement.style.setProperty('--accent-soft', eraObj.soft);
       document.documentElement.style.setProperty('--accent-dark', eraObj.dark);
       document.documentElement.classList.toggle('dark', !!state.darkMode);
     }
+    function setEraTheme(eraId, isTV = state.taylorsVersion) {
+      state.activeThemeEra = eraId;
+      state.taylorsVersion = Boolean(ERA_MAP[eraId]?.tv && isTV);
+      saveState();
+      render();
+      const styleObj = getEraStyle(eraId, state.taylorsVersion);
+      showToast(`Theme switched to ${styleObj.name} ${styleObj.emoji}`, 'fa-palette');
+    }
 
-    function showToast(msg, icon = 'fa-sparkles') {
-      const c = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'animate-fadeIn pointer-events-auto flex items-center gap-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold';
-      el.innerHTML = `<i class="fa-solid ${icon} text-accent-dyn"></i><span>${escapeHTML(msg)}</span>`;
-      c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2600);
+    function toggleTaylorsVersion() {
+      const base = ERA_MAP[state.activeThemeEra];
+      if (!base || !base.tv) return;
+      state.taylorsVersion = !state.taylorsVersion;
+      saveState();
+      render();
+      const styleObj = getEraStyle(state.activeThemeEra, state.taylorsVersion);
+      showToast(`Switched to ${styleObj.name} ${styleObj.emoji}`, 'fa-sparkles');
     }
 
     function renderAvatar(user, size = 'w-10 h-10 text-sm', extraClass = '') {
@@ -968,7 +998,7 @@
                 Connect with Swifties across every Era. Customize your profile, share your favorite moments, swap friendship bracelets, and chat in real time.
               </p>
               <div class="mt-8 flex flex-wrap gap-2">
-                ${ERAS.slice(0, 6).map(e => `<span class="px-3 py-1 rounded-full text-xs font-semibold shadow-sm" style="background:${e.soft}; color:${e.dark};">${e.emoji} ${e.name}</span>`).join('')}
+                ${ERAS.map(e => `<span class="px-3 py-1 rounded-full text-xs font-semibold shadow-sm" style="background:${e.soft}; color:${e.dark};">${e.emoji} ${e.name}</span>`).join('')}
               </div>
             </div>
           </div>
@@ -1569,13 +1599,24 @@
             </div>
 
             <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 space-y-2">
-              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Era Theme Switcher</h4>
-              <div class="grid grid-cols-2 gap-1.5">
-                ${ERAS.map(e => `
-                  <button onclick="setEraTheme('${e.id}')" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold text-left transition flex items-center gap-1 ${state.activeThemeEra === e.id ? 'text-white shadow-sm' : 'bg-slate-50 dark:bg-zinc-800 hover:opacity-85'}" style="${state.activeThemeEra === e.id ? `background:${e.color};` : ''}">
-                    <span>${e.emoji}</span><span class="truncate">${e.name}</span>
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Era Theme Switcher</h4>
+                ${ERA_MAP[state.activeThemeEra]?.tv ? `
+                  <button onclick="toggleTaylorsVersion()" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${state.taylorsVersion ? 'bg-accent-dyn text-white border-transparent shadow-sm' : 'border-slate-300 dark:border-zinc-600 text-slate-500 hover:border-accent-dyn'}">
+                    ${state.taylorsVersion ? "✨ Taylor's Version" : "Switch to (TV)"}
                   </button>
-                `).join('')}
+                ` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${ERAS.map(e => {
+                  const isActive = state.activeThemeEra === e.id;
+                  const st = getEraStyle(e.id, isActive && state.taylorsVersion);
+                  return `
+                    <button onclick="setEraTheme('${e.id}', ${isActive ? state.taylorsVersion : false})" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold text-left transition flex items-center gap-1 ${isActive ? 'text-white shadow-sm' : 'bg-slate-50 dark:bg-zinc-800 hover:opacity-85'}" style="${isActive ? `background:${st.color};` : ''}">
+                      <span>${st.emoji}</span><span class="truncate">${e.name}${isActive && st.isTV ? ' (TV)' : ''}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
             </div>
           </aside>
