@@ -136,6 +136,87 @@
     });
     const AVATAR_COLORS = ['#20b2aa', '#e5b80b', '#8b5cf6', '#dc2626', '#38bdf8', '#1f2937', '#f472b6', '#6b7280', '#c2410c', '#312e81', '#78716c', '#ea580c'];
 
+    // Curated Taylor Swift profile songs spanning all 12 eras (with Web Audio API synth chords)
+    const PROFILE_SONGS = [
+      { id: 'tim_mcgraw',   title: 'Tim McGraw',            era: 'debut',      notes: [261.63, 329.63, 392.00, 440.00] },
+      { id: 'love_story',   title: 'Love Story (TV)',       era: 'fearless',   notes: [293.66, 369.99, 440.00, 587.33] },
+      { id: 'enchanted',    title: 'Enchanted (TV)',        era: 'speaknow',   notes: [329.63, 415.30, 493.88, 659.25] },
+      { id: 'all_too_well', title: 'All Too Well (10 Min)', era: 'red',        notes: [261.63, 329.63, 392.00, 523.25] },
+      { id: 'style',        title: 'Style (TV)',            era: '1989',       notes: [293.66, 349.23, 440.00, 523.25] },
+      { id: 'getaway_car',  title: 'Getaway Car',           era: 'reputation', notes: [261.63, 329.63, 392.00, 493.88] },
+      { id: 'cruel_summer', title: 'Cruel Summer',          era: 'lover',      notes: [220.00, 277.18, 329.63, 440.00] },
+      { id: 'august',       title: 'august',                era: 'folklore',   notes: [261.63, 329.63, 392.00, 493.88] },
+      { id: 'willow',       title: 'willow',                era: 'evermore',   notes: [220.00, 261.63, 329.63, 392.00] },
+      { id: 'maroon',       title: 'Maroon',                era: 'midnights',  notes: [261.63, 329.63, 392.00, 440.00] },
+      { id: 'fortnight',    title: 'Fortnight',             era: 'ttpd',       notes: [246.94, 293.66, 369.99, 493.88] },
+      { id: 'showgirl',     title: 'The Life of a Showgirl',era: 'tloas',      notes: [329.63, 392.00, 493.88, 659.25] },
+    ];
+    const SONG_MAP = Object.fromEntries(PROFILE_SONGS.map(s => [s.id, s]));
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTH PLAYER FOR PROFILE SONGS
+    // =========================================================================
+    let _audioCtx = null;
+    let _songTimer = null;
+    let _isSongPlaying = false;
+    let _songMuted = false;
+    let _currentPlayingSongId = null;
+
+    function stopProfileSong() {
+      if (_songTimer) { clearInterval(_songTimer); _songTimer = null; }
+      _isSongPlaying = false;
+      _currentPlayingSongId = null;
+    }
+
+    function playProfileSong(songId, forcePlay = false) {
+      const song = SONG_MAP[songId];
+      if (!song) return;
+      if (_isSongPlaying && _currentPlayingSongId === songId && !forcePlay) {
+        stopProfileSong();
+        render();
+        return;
+      }
+      stopProfileSong();
+      _currentPlayingSongId = songId;
+      _isSongPlaying = true;
+      try {
+        if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (_audioCtx.state === 'suspended') _audioCtx.resume();
+        let step = 0;
+        const playNote = () => {
+          if (!_isSongPlaying || _songMuted) return;
+          const osc = _audioCtx.createOscillator();
+          const gain = _audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(song.notes[step % song.notes.length], _audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.06, _audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 1.1);
+          osc.connect(gain);
+          gain.connect(_audioCtx.destination);
+          osc.start();
+          osc.stop(_audioCtx.currentTime + 1.15);
+          step++;
+        };
+        playNote();
+        _songTimer = setInterval(playNote, 900);
+      } catch (e) {
+        console.warn('Audio autoplay blocked until user interaction:', e);
+      }
+      updateProfilePlayerUI();
+    }
+
+    function toggleSongMute() {
+      _songMuted = !_songMuted;
+      updateProfilePlayerUI();
+    }
+
+    function updateProfilePlayerUI() {
+      const btn = document.getElementById('profile-song-toggle-btn');
+      const muteBtn = document.getElementById('profile-song-mute-btn');
+      if (btn) btn.innerHTML = _isSongPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      if (muteBtn) muteBtn.innerHTML = _songMuted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+    }
+
     const REACTION_TYPES = [
       { key: 'like',    label: 'Like',    emoji: '👍', color: 'text-blue-600 dark:text-blue-400' },
       { key: 'love',    label: 'Love',    emoji: '❤️', color: 'text-rose-500' },
@@ -167,6 +248,8 @@
           bio: 'Collecting friendship bracelets, decoding Easter eggs at 3am, and forever defending the evermore era. 🌙✨',
           location: 'Austin, TX',
           anthem: 'Maroon — Taylor Swift',
+          profileSongId: 'maroon',
+          top5: ['u_chloe', 'u_sofia', 'u_noah', 'u_jules', 'u_hannah'],
           status: 'In my Midnights era 🌙',
           birthday: '1999-12-13',
           joined: 'October 2022',
@@ -189,6 +272,8 @@
           bio: 'Purple glitter enthusiast, vinyl collector, and hopeless romantic. Always down for a bracelet swap! 💜',
           location: 'Nashville, TN',
           anthem: 'Enchanted (TV) — Taylor Swift',
+          profileSongId: 'enchanted',
+          top5: ['u_maya', 'u_sofia', 'u_jules'],
           status: 'Trading bracelets 💫',
           birthday: '1998-07-09',
           joined: 'November 2022',
@@ -211,6 +296,8 @@
           bio: 'Rainy days, oversized cardigans, and cozy acoustic playlists. Living in the folklore cabin rent-free. 🪩',
           location: 'Seattle, WA',
           anthem: 'august — Taylor Swift',
+          profileSongId: 'august',
+          top5: ['u_maya', 'u_chloe', 'u_noah'],
           status: 'Cozy cabin vibes 🍂',
           birthday: '2000-08-14',
           joined: 'January 2023',
@@ -233,6 +320,8 @@
           bio: 'Autumn believer, coffee addict, and 10-minute-version defender. Ask me about my vinyl ranking! 🧣',
           location: 'Chicago, IL',
           anthem: 'All Too Well (10 Min) — Taylor Swift',
+          profileSongId: 'all_too_well',
+          top5: ['u_maya', 'u_sofia'],
           status: 'Autumn mode all year 🧣',
           birthday: '1997-10-22',
           joined: 'March 2023',
@@ -255,6 +344,8 @@
           bio: 'Pastel skies, concert outfits, and beading way too many friendship bracelets every weekend! 🩷',
           location: 'Los Angeles, CA',
           anthem: 'Cruel Summer — Taylor Swift',
+          profileSongId: 'cruel_summer',
+          top5: ['u_maya', 'u_chloe'],
           status: 'Countdown mode ✨',
           birthday: '2001-05-03',
           joined: 'June 2023',
@@ -277,6 +368,8 @@
           bio: 'Black boots, stadium bass, and late-night city drives. Always ready for reputation energy. 🐍',
           location: 'New York, NY',
           anthem: 'Getaway Car — Taylor Swift',
+          profileSongId: 'getaway_car',
+          top5: ['u_maya'],
           status: 'In my Reputation era 🐍',
           birthday: '1996-11-10',
           joined: 'August 2023',
@@ -396,7 +489,7 @@
       };
     }
 
-    const STORAGE_KEY = 'swiftieverse_fb_v2';
+    const STORAGE_KEY = 'swiftieverse_fb_v3';
     let state = loadState();
 
     function loadState() {
@@ -556,10 +649,18 @@
     // 5. NAVIGATION & CORE ACTIONS
     // =========================================================================
     function goToPage(page, targetId = null) {
+      const prevPage = state.activePage;
+      const prevProfile = state.viewingProfileId;
       state.activePage = page;
       if (page === 'profile') {
         state.viewingProfileId = targetId || state.currentUserId;
         state.profileTab = 'posts';
+        const profileUser = getUser(state.viewingProfileId);
+        if (profileUser?.profileSongId && (prevPage !== 'profile' || prevProfile !== state.viewingProfileId)) {
+          setTimeout(() => playProfileSong(profileUser.profileSongId, true), 120);
+        }
+      } else {
+        stopProfileSong();
       }
       if (page === 'messages' && targetId) {
         state.activeChatUserId = targetId;
@@ -908,12 +1009,30 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-500 mb-1">Profile Anthem (Song + Artist)</label>
-                  <input name="anthem" value="${escapeHTML(me.anthem)}" placeholder="e.g. Style — Taylor Swift" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Profile Song (Auto-plays on visit)</label>
+                  <select name="profileSongId" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none">
+                    ${PROFILE_SONGS.map(s => `<option value="${s.id}" ${(me.profileSongId || 'enchanted') === s.id ? 'selected' : ''}>🎵 ${escapeHTML(s.title)} (${ERA_MAP[s.era]?.name || s.era})</option>`).join('')}
+                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-500 mb-1">Swiftie Status</label>
                   <input name="status" value="${escapeHTML(me.status)}" placeholder="e.g. Trading bracelets" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Top 5 Closest Friends (MySpace Style)</label>
+                <p class="text-[10px] text-slate-400 mb-1.5">Select up to 5 friends to feature at the top of your profile.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-32 overflow-y-auto p-2 rounded-xl bg-slate-100 dark:bg-zinc-800">
+                  ${state.users.filter(u => u.id !== me.id).map(u => {
+                    const checked = (me.top5 || []).includes(u.id);
+                    return `
+                      <label class="flex items-center gap-1.5 text-xs cursor-pointer p-1 rounded-lg hover:bg-white/60 dark:hover:bg-zinc-700/60">
+                        <input type="checkbox" name="top5" value="${u.id}" ${checked ? 'checked' : ''} class="accent-pink-500" />
+                        <span class="truncate">${escapeHTML(u.name.split(' ')[0])}</span>
+                      </label>
+                    `;
+                  }).join('')}
                 </div>
               </div>
 
@@ -948,7 +1067,10 @@
       me.bio = f.bio.value.trim();
       me.favEra = f.favEra.value;
       me.accentColor = f.accentColor.value;
-      me.anthem = f.anthem.value.trim();
+      me.profileSongId = f.profileSongId.value;
+      const selectedSong = SONG_MAP[me.profileSongId];
+      me.anthem = selectedSong ? `${selectedSong.title} — Taylor Swift` : me.anthem;
+      me.top5 = Array.from(f.querySelectorAll('input[name="top5"]:checked')).map(el => el.value).slice(0, 5);
       me.status = f.status.value.trim();
 
       if (f.coverUrl.value.trim()) {
@@ -1224,42 +1346,26 @@
       const userPosts = state.posts.filter(p => p.authorId === user.id);
       const userPhotos = userPosts.filter(p => p.image);
       const coverStyle = user.coverType === 'image' ? `background-image:url('${user.coverValue}'); background-size:cover; background-position:center;` : `background:${user.coverValue || era.grad};`;
+      const profileSong = SONG_MAP[user.profileSongId] || SONG_MAP.enchanted;
+      const top5Users = (user.top5 || []).map(id => getUser(id)).filter(Boolean).slice(0, 5);
 
       return `
         <div class="space-y-4 animate-fadeIn">
           <div class="bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800 shadow-sm">
             <!-- Cover Banner -->
-            <div class="h-44 sm:h-52 w-full relative" style="${coverStyle}"></div>
-
-            <!-- Avatar & Actions -->
-            <div class="px-5 pb-4">
-              <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 sm:-mt-14 gap-3 mb-3">
-                ${renderAvatar(user, 'w-24 h-24 sm:w-28 sm:h-28 text-3xl', 'border-4 border-white dark:border-zinc-900 shadow-lg')}
-                <div class="flex flex-wrap gap-2">
-                  ${isMe ? `
-                    <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-accent-dyn text-white text-xs font-bold shadow hover:opacity-90 flex items-center gap-1.5">
-                      <i class="fa-solid fa-pen"></i> Edit Profile
-                    </button>
-                  ` : `
-                    <button onclick="toggleFriend('${user.id}')" class="px-4 py-2 rounded-xl text-xs font-bold shadow ${isFriend ? 'bg-slate-200 dark:bg-zinc-800' : 'bg-accent-dyn text-white'}">
-                      <i class="fa-solid ${isFriend ? 'fa-user-check' : 'fa-user-plus'} mr-1"></i> ${isFriend ? 'Friends' : 'Add Friend'}
-                    </button>
-                    <button onclick="goToPage('messages','${user.id}')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-zinc-700">
-                      <i class="fa-solid fa-message mr-1"></i> Message
-                    </button>
-                  `}
+            <div class="h-44 sm:h-52 w-full relative" style="${coverStyle}">
+              <!-- MySpace-style Profile Song Mini Player -->
+              <div class="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white rounded-full px-3 py-1.5 flex items-center gap-2 text-xs shadow-lg border border-white/20">
+                <button id="profile-song-toggle-btn" onclick="playProfileSong('${profileSong.id}')" class="w-6 h-6 rounded-full bg-accent-dyn flex items-center justify-center hover:scale-105 transition" title="Play / Pause Profile Song">
+                  <i class="fa-solid ${_isSongPlaying && _currentPlayingSongId === profileSong.id ? 'fa-pause' : 'fa-play'} text-[10px]"></i>
+                </button>
+                <div class="leading-tight max-w-[140px] truncate">
+                  <span class="text-[9px] uppercase tracking-wider opacity-75 block">Profile Song</span>
+                  <span class="font-bold text-[11px] truncate block">${escapeHTML(profileSong.title)}</span>
                 </div>
-              </div>
-
-              <h2 class="text-2xl font-bold leading-tight">${escapeHTML(user.name)}</h2>
-              <p class="text-xs text-slate-400">@${escapeHTML(user.username)} · ${user.friends.length} friends · Joined ${escapeHTML(user.joined)}</p>
-              <p class="mt-2 text-sm text-slate-700 dark:text-zinc-200">${escapeHTML(user.bio)}</p>
-
-              <div class="mt-3 flex flex-wrap gap-2 text-xs">
-                <span class="px-2.5 py-1 rounded-full font-semibold" style="background:${era.soft}; color:${era.dark};">${era.emoji} ${era.name} Era</span>
-                ${user.status ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800">${escapeHTML(user.status)}</span>` : ''}
-                ${user.location ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800"><i class="fa-solid fa-location-dot mr-1 text-accent-dyn"></i>${escapeHTML(user.location)}</span>` : ''}
-                ${user.anthem ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800"><i class="fa-solid fa-music mr-1 text-accent-dyn"></i>${escapeHTML(user.anthem)}</span>` : ''}
+                <button id="profile-song-mute-btn" onclick="toggleSongMute()" class="text-white/80 hover:text-white pl-1" title="Mute / Unmute">
+                  <i class="fa-solid ${_songMuted ? 'fa-volume-xmark' : 'fa-volume-high'} text-[11px]"></i>
+                </button>
               </div>
             </div>
 
@@ -1269,6 +1375,29 @@
                 <button onclick="state.profileTab='${tab}'; render();" class="px-4 py-3 capitalize border-b-2 transition ${state.profileTab === tab ? 'border-accent-dyn text-accent-dyn' : 'border-transparent text-slate-500'}">${tab}</button>
               `).join('')}
             </div>
+          </div>
+
+          <!-- MySpace-style Top 5 Closest Friends -->
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm flex items-center gap-2">
+                <i class="fa-solid fa-crown text-amber-500"></i> ${escapeHTML(user.name.split(' ')[0])}'s Top 5 Friends
+              </h3>
+              ${isMe ? `<button onclick="openEditProfileModal()" class="text-[11px] font-semibold text-accent-dyn hover:underline">Edit Top 5</button>` : ''}
+            </div>
+            ${top5Users.length === 0 ? `<p class="text-xs text-slate-400">No Top 5 friends selected yet.</p>` : `
+              <div class="grid grid-cols-5 gap-2">
+                ${top5Users.map((f, idx) => `
+                  <button onclick="goToPage('profile','${f.id}')" class="flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition text-center group">
+                    <div class="relative">
+                      ${renderAvatar(f, 'w-12 h-12 sm:w-14 sm:h-14 text-sm', 'ring-2 ring-accent-dyn/40 group-hover:ring-accent-dyn transition')}
+                      <span class="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-accent-dyn text-white text-[10px] font-bold flex items-center justify-center shadow">#${idx + 1}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold truncate w-full">${escapeHTML(f.name.split(' ')[0])}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
           </div>
 
           ${state.profileTab === 'posts' ? `
