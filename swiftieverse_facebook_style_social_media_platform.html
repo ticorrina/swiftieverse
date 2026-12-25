@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftieVerse — Connect Across Every Era</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            accent: 'var(--accent)',
+            'accent-soft': 'var(--accent-soft)',
+            'accent-dark': 'var(--accent-dark)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #ec4899;
+      --accent-soft: #fce7f3;
+      --accent-dark: #be185d;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-accent-dyn { background-color: var(--accent) !important; }
+    .bg-accent-soft-dyn { background-color: var(--accent-soft) !important; }
+    .text-accent-dyn { color: var(--accent) !important; }
+    .border-accent-dyn { border-color: var(--accent) !important; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.75); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile App Phone Frame */
+    .phone-frame {
+      width: 396px;
+      max-width: 100%;
+      height: 820px;
+      max-height: 90vh;
+      border-radius: 44px;
+      border: 12px solid #18181b;
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4), 0 0 0 2px #3f3f46;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .dark .phone-frame { border-color: #09090b; box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 2px #27272a; }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 128px; height: 24px; background: #18181b;
+      border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;
+      z-index: 40; display: flex; align-items: center; justify-content: center;
+    }
+    .dark .phone-notch { background: #09090b; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#f0f2f5] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen antialiased">
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Root -->
+  <div id="app"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ERAS CONFIGURATION & PRESETS
+    // =========================================================================
+    const ERAS = [
+      { id: 'lover',      name: 'Lover',      emoji: '🩷', color: '#ec4899', soft: '#fce7f3', dark: '#be185d', grad: 'linear-gradient(135deg, #f9a8d4 0%, #c084fc 50%, #7dd3fc 100%)' },
+      { id: 'folklore',   name: 'folklore',   emoji: '🪩', color: '#64748b', soft: '#f1f5f9', dark: '#334155', grad: 'linear-gradient(135deg, #94a3b8 0%, #cbd5e1 50%, #475569 100%)' },
+      { id: 'evermore',   name: 'evermore',   emoji: '🤎', color: '#b45309', soft: '#fef3c7', dark: '#78350f', grad: 'linear-gradient(135deg, #d97706 0%, #92400e 55%, #451a03 100%)' },
+      { id: 'midnights',  name: 'Midnights',  emoji: '🌙', color: '#4f46e5', soft: '#e0e7ff', dark: '#3730a3', grad: 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #6366f1 100%)' },
+      { id: '1989',       name: '1989',       emoji: '🩵', color: '#0ea5e9', soft: '#e0f2fe', dark: '#0369a1', grad: 'linear-gradient(135deg, #38bdf8 0%, #7dd3fc 50%, #0284c7 100%)' },
+      { id: 'reputation', name: 'reputation', emoji: '🐍', color: '#3f3f46', soft: '#e4e4e7', dark: '#18181b', grad: 'linear-gradient(135deg, #18181b 0%, #3f3f46 60%, #71717a 100%)' },
+      { id: 'red',        name: 'Red',        emoji: '🧣', color: '#dc2626', soft: '#fee2e2', dark: '#991b1b', grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 55%, #f59e0b 100%)' },
+      { id: 'fearless',   name: 'Fearless',   emoji: '💛', color: '#ca8a04', soft: '#fef9c3', dark: '#854d0e', grad: 'linear-gradient(135deg, #fde047 0%, #eab308 55%, #a16207 100%)' },
+      { id: 'speaknow',   name: 'Speak Now',  emoji: '💜', color: '#9333ea', soft: '#f3e8ff', dark: '#6b21a8', grad: 'linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #581c87 100%)' },
+      { id: 'ttpd',       name: 'TTPD',       emoji: '🤍', color: '#78716c', soft: '#f5f5f4', dark: '#44403c', grad: 'linear-gradient(135deg, #f5f5f4 0%, #d6d3d1 50%, #78716c 100%)' },
+    ];
+    const ERA_MAP = Object.fromEntries(ERAS.map(e => [e.id, e]));
+
+    const COVER_PRESETS = ERAS.map(e => ({ label: e.name, css: e.grad }));
+    const AVATAR_COLORS = ['#ec4899', '#9333ea', '#4f46e5', '#0ea5e9', '#dc2626', '#ca8a04', '#64748b', '#b45309', '#3f3f46', '#10b981'];
+
+    const REACTION_TYPES = [
+      { key: 'like',    label: 'Like',    emoji: '👍', color: 'text-blue-600 dark:text-blue-400' },
+      { key: 'love',    label: 'Love',    emoji: '❤️', color: 'text-rose-500' },
+      { key: 'cry',     label: 'Cry',     emoji: '😭', color: 'text-sky-500' },
+      { key: 'sparkle', label: 'Sparkle', emoji: '✨', color: 'text-amber-500' },
+    ];
+
+    const AUTO_REPLIES = [
+      'Stoppp I was literally just thinking about that!! ✨',
+      '100% agree, that Era deserves way more love 💜',
+      'Did you save me a friendship bracelet for the next listening party? 🥹',
+      'Sending you the biggest Midnights vibe right now 🌙',
+      'Wait—that theory actually makes so much sense! 👀',
+      'Brb spinning that vinyl right now because of you 🎶'
+    ];
+
+    // =========================================================================
+    // 3. SEED DATA
+    // =========================================================================
+    function createInitialData() {
+      const users = [
+        {
+          id: 'u_maya',
+          name: 'Maya Lin',
+          username: 'mayastardust',
+          email: 'maya@swiftieverse.com',
+          password: 'password123',
+          favEra: 'midnights',
+          bio: 'Collecting friendship bracelets, decoding Easter eggs at 3am, and forever defending the evermore era. 🌙✨',
+          location: 'Austin, TX',
+          anthem: 'Maroon — Taylor Swift',
+          status: 'In my Midnights era 🌙',
+          birthday: '1999-12-13',
+          joined: 'October 2022',
+          avatarType: 'color',
+          avatarValue: '#4f46e5',
+          coverType: 'preset',
+          coverValue: ERA_MAP.midnights.grad,
+          accentColor: ERA_MAP.midnights.color,
+          online: true,
+          friends: ['u_chloe', 'u_sofia', 'u_noah'],
+          friendRequests: ['u_jules'],
+        },
+        {
+          id: 'u_chloe',
+          name: 'Chloe Rivers',
+          username: 'enchantedchloe',
+          email: 'chloe@swiftieverse.com',
+          password: 'password123',
+          favEra: 'speaknow',
+          bio: 'Purple glitter enthusiast, vinyl collector, and hopeless romantic. Always down for a bracelet swap! 💜',
+          location: 'Nashville, TN',
+          anthem: 'Enchanted (TV) — Taylor Swift',
+          status: 'Trading bracelets 💫',
+          birthday: '1998-07-09',
+          joined: 'November 2022',
+          avatarType: 'color',
+          avatarValue: '#9333ea',
+          coverType: 'preset',
+          coverValue: ERA_MAP.speaknow.grad,
+          accentColor: ERA_MAP.speaknow.color,
+          online: true,
+          friends: ['u_maya', 'u_sofia'],
+          friendRequests: [],
+        },
+        {
+          id: 'u_sofia',
+          name: 'Sofia Martinez',
+          username: 'cardigansofia',
+          email: 'sofia@swiftieverse.com',
+          password: 'password123',
+          favEra: 'folklore',
+          bio: 'Rainy days, oversized cardigans, and cozy acoustic playlists. Living in the folklore cabin rent-free. 🪩',
+          location: 'Seattle, WA',
+          anthem: 'august — Taylor Swift',
+          status: 'Cozy cabin vibes 🍂',
+          birthday: '2000-08-14',
+          joined: 'January 2023',
+          avatarType: 'color',
+          avatarValue: '#64748b',
+          coverType: 'preset',
+          coverValue: ERA_MAP.folklore.grad,
+          accentColor: ERA_MAP.folklore.color,
+          online: true,
+          friends: ['u_maya', 'u_chloe', 'u_noah'],
+          friendRequests: [],
+        },
+        {
+          id: 'u_noah',
+          name: 'Noah Gray',
+          username: 'redscarfnoah',
+          email: 'noah@swiftieverse.com',
+          password: 'password123',
+          favEra: 'red',
+          bio: 'Autumn believer, coffee addict, and 10-minute-version defender. Ask me about my vinyl ranking! 🧣',
+          location: 'Chicago, IL',
+          anthem: 'All Too Well (10 Min) — Taylor Swift',
+          status: 'Autumn mode all year 🧣',
+          birthday: '1997-10-22',
+          joined: 'March 2023',
+          avatarType: 'color',
+          avatarValue: '#dc2626',
+          coverType: 'preset',
+          coverValue: ERA_MAP.red.grad,
+          accentColor: ERA_MAP.red.color,
+          online: false,
+          friends: ['u_maya', 'u_sofia'],
+          friendRequests: [],
+        },
+        {
+          id: 'u_jules',
+          name: 'Jules Park',
+          username: 'bejeweledjules',
+          email: 'jules@swiftieverse.com',
+          password: 'password123',
+          favEra: 'lover',
+          bio: 'Pastel skies, concert outfits, and beading way too many friendship bracelets every weekend! 🩷',
+          location: 'Los Angeles, CA',
+          anthem: 'Cruel Summer — Taylor Swift',
+          status: 'Countdown mode ✨',
+          birthday: '2001-05-03',
+          joined: 'June 2023',
+          avatarType: 'color',
+          avatarValue: '#ec4899',
+          coverType: 'preset',
+          coverValue: ERA_MAP.lover.grad,
+          accentColor: ERA_MAP.lover.color,
+          online: true,
+          friends: [],
+          friendRequests: [],
+        },
+        {
+          id: 'u_hannah',
+          name: 'Hannah Cole',
+          username: 'rephannah',
+          email: 'hannah@swiftieverse.com',
+          password: 'password123',
+          favEra: 'reputation',
+          bio: 'Black boots, stadium bass, and late-night city drives. Always ready for reputation energy. 🐍',
+          location: 'New York, NY',
+          anthem: 'Getaway Car — Taylor Swift',
+          status: 'In my Reputation era 🐍',
+          birthday: '1996-11-10',
+          joined: 'August 2023',
+          avatarType: 'color',
+          avatarValue: '#3f3f46',
+          coverType: 'preset',
+          coverValue: ERA_MAP.reputation.grad,
+          accentColor: ERA_MAP.reputation.color,
+          online: false,
+          friends: [],
+          friendRequests: [],
+        }
+      ];
+
+      const posts = [
+        {
+          id: 'p1',
+          authorId: 'u_chloe',
+          era: 'speaknow',
+          mood: 'Dreamy 💜',
+          privacy: 'Public',
+          content: 'Just reorganized my entire vinyl shelf in chronological Era order and lit my favorite vanilla candle. There is honestly nothing more peaceful than putting on Speak Now on a quiet evening!',
+          image: '',
+          createdAt: Date.now() - 1000 * 60 * 24,
+          reactions: { like: ['u_maya'], love: ['u_sofia', 'u_noah'], cry: [], sparkle: ['u_jules'] },
+          reposts: ['u_sofia'],
+          comments: [
+            { id: 'c1', authorId: 'u_maya', text: 'Chronological order is the only correct way! Mine looks like a rainbow now.', time: '14m ago' }
+          ]
+        },
+        {
+          id: 'p2',
+          authorId: 'u_sofia',
+          era: 'folklore',
+          mood: 'Cozy 🪩',
+          privacy: 'Public',
+          content: 'Unpopular opinion? folklore and evermore feel like one giant double-album movie playing in the same rainy coastal town. Who else imagines floor plans for every story?',
+          image: '',
+          createdAt: Date.now() - 1000 * 60 * 110,
+          reactions: { like: ['u_noah'], love: ['u_maya', 'u_chloe'], cry: ['u_jules'], sparkle: [] },
+          reposts: ['u_maya'],
+          comments: [
+            { id: 'c2', authorId: 'u_noah', text: '100% agree. The cabin definitely has a dusty piano in the corner.', time: '1h ago' }
+          ]
+        },
+        {
+          id: 'p3',
+          authorId: 'u_noah',
+          era: 'red',
+          mood: 'Nostalgic 🧣',
+          privacy: 'Friends',
+          content: 'Friendly reminder to grab a warm cider today and appreciate autumn soundtracks. Still amazed we got a full 10-minute version of an iconic classic.',
+          image: '',
+          createdAt: Date.now() - 1000 * 60 * 240,
+          reactions: { like: ['u_chloe'], love: ['u_sofia'], cry: ['u_maya'], sparkle: [] },
+          reposts: [],
+          comments: []
+        },
+        {
+          id: 'p4',
+          authorId: 'u_jules',
+          era: 'lover',
+          mood: 'Bejeweled ✨',
+          privacy: 'Public',
+          content: 'Finished beading 20 brand-new friendship bracelets for our weekend Swiftie hangout! Pastel pink + gold star beads look unreal together.',
+          image: '',
+          createdAt: Date.now() - 1000 * 60 * 380,
+          reactions: { like: [], love: ['u_maya', 'u_chloe'], cry: [], sparkle: ['u_sofia', 'u_noah'] },
+          reposts: ['u_chloe'],
+          comments: []
+        }
+      ];
+
+      const stories = [
+        { id: 's1', userId: 'u_chloe', era: 'speaknow', caption: 'Vinyl shelf glow 💜', time: '2h ago' },
+        { id: 's2', userId: 'u_sofia', era: 'folklore', caption: 'Rainy cabin walk 🪩', time: '4h ago' },
+        { id: 's3', userId: 'u_jules', era: 'lover',    caption: '20 bracelets beaded! ✨', time: '5h ago' },
+        { id: 's4', userId: 'u_noah',  era: 'red',      caption: 'Autumn cider time 🧣', time: '7h ago' },
+        { id: 's5', userId: 'u_hannah',era: 'reputation',caption: 'Midnight drive 🐍', time: '9h ago' },
+      ];
+
+      const messages = [
+        { id: 'm1', from: 'u_chloe', to: 'u_maya', text: 'Hey Maya! Are you coming to the listening party on Saturday?', time: '10:12 AM', read: true },
+        { id: 'm2', from: 'u_maya', to: 'u_chloe', text: 'YES!! I am bringing a whole stack of Midnights bracelets 🌙', time: '10:14 AM', read: true },
+        { id: 'm3', from: 'u_chloe', to: 'u_maya', text: 'Save me a navy blue one please! I made you a Speak Now charm 💜', time: '10:16 AM', read: false },
+        { id: 'm4', from: 'u_sofia', to: 'u_maya', text: 'Just saw your comment on my folklore post — so glad you agree!', time: 'Yesterday', read: true },
+      ];
+
+      const notifications = [
+        { id: 'n1', text: 'Chloe Rivers sent you a message about Saturday\'s listening party.', time: '15m ago', read: false, icon: 'fa-comment-dots', color: 'text-purple-500', link: 'messages', targetId: 'u_chloe' },
+        { id: 'n2', text: 'Jules Park sent you a friend request.', time: '1h ago', read: false, icon: 'fa-user-plus', color: 'text-pink-500', link: 'friends' },
+        { id: 'n3', text: 'Sofia Martinez loved your comment on her folklore post.', time: '2h ago', read: false, icon: 'fa-heart', color: 'text-rose-500', link: 'feed' },
+        { id: 'n4', text: 'Noah Gray reacted 😭 to your Midnights throwback post.', time: '5h ago', read: true, icon: 'fa-star', color: 'text-amber-500', link: 'feed' },
+      ];
+
+      return {
+        currentUserId: null, // Logged out initially so Login/Sign Up page shows first
+        authMode: 'login',   // 'login' | 'signup'
+        activePage: 'feed',  // 'feed' | 'friends' | 'messages' | 'notifications' | 'profile'
+        viewingProfileId: 'u_maya',
+        profileTab: 'posts', // 'posts' | 'about' | 'friends' | 'photos'
+        activeChatUserId: 'u_chloe',
+        selectedEraFilter: 'all',
+        searchQuery: '',
+        darkMode: false,
+        mobileView: false,
+        activeThemeEra: 'midnights',
+        bookmarks: ['p2'],
+        users,
+        posts,
+        stories,
+        messages,
+        notifications,
+      };
+    }
+
+    const STORAGE_KEY = 'swiftieverse_fb_v1';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...createInitialData(), ...JSON.parse(raw) };
+      } catch (e) { console.warn(e); }
+      return createInitialData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn(e); }
+    }
+
+    // Helpers
+    const getUser = (id) => state.users.find(u => u.id === id) || state.users[0];
+    const currentUser = () => state.users.find(u => u.id === state.currentUserId) || null;
+    const escapeHTML = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const timeAgo = (ts) => {
+      const diff = Math.floor((Date.now() - ts) / 60000);
+      if (diff < 1) return 'Just now';
+      if (diff < 60) return `${diff}m ago`;
+      const h = Math.floor(diff / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    };
+
+    function applyTheme() {
+      const me = currentUser();
+      const eraObj = ERA_MAP[state.activeThemeEra] || (me ? ERA_MAP[me.favEra] : ERA_MAP.lover) || ERA_MAP.lover;
+      const accent = (me && state.activeThemeEra === me.favEra && me.accentColor) ? me.accentColor : eraObj.color;
+      document.documentElement.style.setProperty('--accent', accent);
+      document.documentElement.style.setProperty('--accent-soft', eraObj.soft);
+      document.documentElement.style.setProperty('--accent-dark', eraObj.dark);
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
+    }
+
+    function showToast(msg, icon = 'fa-sparkles') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'animate-fadeIn pointer-events-auto flex items-center gap-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold';
+      el.innerHTML = `<i class="fa-solid ${icon} text-accent-dyn"></i><span>${escapeHTML(msg)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2600);
+    }
+
+    function renderAvatar(user, size = 'w-10 h-10 text-sm', extraClass = '') {
+      if (!user) return '';
+      if (user.avatarType === 'image' && user.avatarValue) {
+        return `<img src="${escapeHTML(user.avatarValue)}" alt="${escapeHTML(user.name)}" onerror="this.style.display='none'" class="${size} rounded-full object-cover shrink-0 ${extraClass}" />`;
+      }
+      const initials = user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<div class="${size} rounded-full flex items-center justify-center font-bold text-white shrink-0 ${extraClass}" style="background-color:${user.avatarValue || '#ec4899'};">${escapeHTML(initials)}</div>`;
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION (LOGIN / SIGN UP / DEMO / LOGOUT)
+    // =========================================================================
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = e.target.email.value.trim().toLowerCase();
+      const pass = e.target.password.value;
+      const found = state.users.find(u => (u.email.toLowerCase() === email || u.username.toLowerCase() === email) && u.password === pass);
+      if (!found) {
+        showToast('Invalid email/username or password.', 'fa-circle-exclamation');
+        return;
+      }
+      state.currentUserId = found.id;
+      state.viewingProfileId = found.id;
+      state.activeThemeEra = found.favEra;
+      state.activePage = 'feed';
+      saveState();
+      render();
+      showToast(`Welcome back, ${found.name}! ✨`, 'fa-hand-sparkles');
+    }
+
+    function loginDemo() {
+      const demo = state.users.find(u => u.id === 'u_maya') || state.users[0];
+      state.currentUserId = demo.id;
+      state.viewingProfileId = demo.id;
+      state.activeThemeEra = demo.favEra;
+      state.activePage = 'feed';
+      saveState();
+      render();
+      showToast(`Signed in as ${demo.name} (Demo) ✨`, 'fa-sparkles');
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const f = e.target;
+      const name = f.name.value.trim();
+      const username = f.username.value.trim().replace(/^@/, '').toLowerCase();
+      const email = f.email.value.trim().toLowerCase();
+      const password = f.password.value;
+      const favEra = f.favEra.value;
+      const birthday = f.birthday.value;
+
+      if (state.users.some(u => u.email.toLowerCase() === email || u.username.toLowerCase() === username)) {
+        showToast('Email or username already exists!', 'fa-circle-exclamation');
+        return;
+      }
+
+      const era = ERA_MAP[favEra] || ERA_MAP.lover;
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        username,
+        email,
+        password,
+        favEra,
+        bio: `Brand new to SwiftieVerse! Loving the ${era.name} era. ${era.emoji}`,
+        location: 'SwiftieVerse',
+        anthem: '',
+        status: `In my ${era.name} era ${era.emoji}`,
+        birthday,
+        joined: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        avatarType: 'color',
+        avatarValue: era.color,
+        coverType: 'preset',
+        coverValue: era.grad,
+        accentColor: era.color,
+        online: true,
+        friends: ['u_maya', 'u_chloe'],
+        friendRequests: [],
+      };
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      state.viewingProfileId = newUser.id;
+      state.activeThemeEra = favEra;
+      state.activePage = 'feed';
+      saveState();
+      render();
+      showToast(`Welcome to SwiftieVerse, ${name}! 🎉`, 'fa-heart');
+    }
+
+    function logout() {
+      state.currentUserId = null;
+      state.authMode = 'login';
+      saveState();
+      render();
+      showToast('Logged out safely.', 'fa-right-from-bracket');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & CORE ACTIONS
+    // =========================================================================
+    function goToPage(page, targetId = null) {
+      state.activePage = page;
+      if (page === 'profile') {
+        state.viewingProfileId = targetId || state.currentUserId;
+        state.profileTab = 'posts';
+      }
+      if (page === 'messages' && targetId) {
+        state.activeChatUserId = targetId;
+        markChatRead(targetId);
+      }
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setEraTheme(eraId) {
+      state.activeThemeEra = eraId;
+      saveState();
+      render();
+      showToast(`Theme switched to ${ERA_MAP[eraId].name} ${ERA_MAP[eraId].emoji}`, 'fa-palette');
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      render();
+    }
+
+    function toggleMobileView() {
+      state.mobileView = !state.mobileView;
+      saveState();
+      render();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      if (state.activePage !== 'feed' && val.trim().length > 0) {
+        state.activePage = 'feed';
+        render();
+        return;
+      }
+      render();
+      const input = document.getElementById('top-search-input');
+      if (input) { input.focus(); input.setSelectionRange(val.length, val.length); }
+    }
+
+    // Posts
+    function createPost(e) {
+      e.preventDefault();
+      const f = e.target;
+      const content = f.content.value.trim();
+      const imageUrl = f.imageUrl ? f.imageUrl.value.trim() : '';
+      if (!content && !imageUrl) {
+        showToast('Write a thought or add an image!', 'fa-circle-exclamation');
+        return;
+      }
+      const newPost = {
+        id: 'p_' + Date.now(),
+        authorId: state.currentUserId,
+        era: f.era.value,
+        mood: f.mood.value,
+        privacy: f.privacy.value,
+        content,
+        image: imageUrl || (window._pendingPostImage || ''),
+        createdAt: Date.now(),
+        reactions: { like: [], love: [], cry: [], sparkle: [] },
+        reposts: [],
+        comments: []
+      };
+      window._pendingPostImage = '';
+      state.posts.unshift(newPost);
+      saveState();
+      render();
+      showToast('Post published to your feed! ✨', 'fa-paper-plane');
+    }
+
+    function handlePostImageUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        window._pendingPostImage = ev.target.result;
+        showToast('Image attached! Ready to post.', 'fa-image');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function reactToPost(postId, type) {
+      const p = state.posts.find(x => x.id === postId);
+      if (!p) return;
+      const uid = state.currentUserId;
+      if (!p.reactions[type]) p.reactions[type] = [];
+      const already = p.reactions[type].includes(uid);
+      if (already) {
+        p.reactions[type] = p.reactions[type].filter(id => id !== uid);
+      } else {
+        // Remove from other reaction lists for clean toggle
+        Object.keys(p.reactions).forEach(k => p.reactions[k] = p.reactions[k].filter(id => id !== uid));
+        p.reactions[type].push(uid);
+      }
+      saveState();
+      render();
+    }
+
+    function toggleRepost(postId) {
+      const p = state.posts.find(x => x.id === postId);
+      if (!p) return;
+      const uid = state.currentUserId;
+      if (p.reposts.includes(uid)) {
+        p.reposts = p.reposts.filter(id => id !== uid);
+      } else {
+        p.reposts.push(uid);
+        showToast('Shared to your timeline!', 'fa-share');
+      }
+      saveState();
+      render();
+    }
+
+    function toggleBookmark(postId) {
+      if (state.bookmarks.includes(postId)) {
+        state.bookmarks = state.bookmarks.filter(id => id !== postId);
+        showToast('Removed from saved posts', 'fa-bookmark');
+      } else {
+        state.bookmarks.push(postId);
+        showToast('Saved to bookmarks!', 'fa-bookmark');
+      }
+      saveState();
+      render();
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const p = state.posts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments.push({ id: 'c_' + Date.now(), authorId: state.currentUserId, text, time: 'Just now' });
+      saveState();
+      render();
+      showToast('Comment added!', 'fa-comment');
+    }
+
+    // Friends
+    function toggleFriend(targetId) {
+      const me = currentUser();
+      const other = getUser(targetId);
+      if (!me || !other || me.id === other.id) return;
+      if (me.friends.includes(targetId)) {
+        me.friends = me.friends.filter(id => id !== targetId);
+        other.friends = other.friends.filter(id => id !== me.id);
+        showToast(`Removed ${other.name} from friends.`, 'fa-user-minus');
+      } else {
+        me.friends.push(targetId);
+        other.friends.push(me.id);
+        me.friendRequests = me.friendRequests.filter(id => id !== targetId);
+        showToast(`You and ${other.name} are now friends! 💜`, 'fa-user-check');
+      }
+      saveState();
+      render();
+    }
+
+    function declineFriendRequest(targetId) {
+      const me = currentUser();
+      me.friendRequests = me.friendRequests.filter(id => id !== targetId);
+      saveState();
+      render();
+      showToast('Friend request declined.', 'fa-xmark');
+    }
+
+    // Messages
+    function markChatRead(otherUserId) {
+      state.messages.forEach(m => {
+        if (m.from === otherUserId && m.to === state.currentUserId) m.read = true;
+      });
+    }
+
+    function sendMessage(e, toId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      state.messages.push({ id: 'm_' + Date.now(), from: state.currentUserId, to: toId, text, time: timeStr, read: true });
+      input.value = '';
+      saveState();
+      render();
+
+      // Scroll chat to bottom
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 30);
+
+      // Simulated Swiftie friend auto-reply
+      const friend = getUser(toId);
+      setTimeout(() => {
+        if (!state.currentUserId) return;
+        const reply = AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)];
+        const rTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        state.messages.push({ id: 'm_' + Date.now() + '_r', from: toId, to: state.currentUserId, text: reply, time: rTime, read: state.activePage === 'messages' && state.activeChatUserId === toId });
+        state.notifications.unshift({
+          id: 'n_' + Date.now(),
+          text: `${friend.name} sent you a message: "${reply.slice(0, 32)}..."`,
+          time: 'Just now',
+          read: false,
+          icon: 'fa-comment-dots',
+          color: 'text-pink-500',
+          link: 'messages',
+          targetId: toId
+        });
+        saveState();
+        render();
+        setTimeout(() => {
+          const box = document.getElementById('chat-messages-box');
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 30);
+      }, 1100);
+    }
+
+    function sendQuickReaction(toId, emoji) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      state.messages.push({ id: 'm_' + Date.now(), from: state.currentUserId, to: toId, text: emoji, time: timeStr, read: true });
+      saveState();
+      render();
+    }
+
+    function markAllNotificationsRead() {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      render();
+      showToast('All notifications marked as read', 'fa-check-double');
+    }
+
+    // Stories Modal
+    function openStoryModal(storyId) {
+      const s = state.stories.find(x => x.id === storyId);
+      if (!s) return;
+      const u = getUser(s.userId);
+      const era = ERA_MAP[s.era] || ERA_MAP.lover;
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl text-white p-6 flex flex-col justify-between h-[480px] animate-fadeIn" style="background:${era.grad};">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                ${renderAvatar(u, 'w-10 h-10 text-sm', 'ring-2 ring-white')}
+                <div>
+                  <p class="font-bold text-sm leading-tight">${escapeHTML(u.name)}</p>
+                  <p class="text-[11px] opacity-85">${escapeHTML(s.time)} · ${era.name} Era</p>
+                </div>
+              </div>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div class="text-center my-auto">
+              <p class="text-5xl mb-3">${era.emoji}</p>
+              <p class="font-serif text-2xl font-bold drop-shadow">${escapeHTML(s.caption)}</p>
+            </div>
+            <div class="text-center">
+              <button onclick="closeModal(); goToPage('messages', '${u.id}');" class="px-5 py-2.5 rounded-full bg-white/25 hover:bg-white/35 backdrop-blur text-xs font-bold transition">
+                Reply to ${escapeHTML(u.name.split(' ')[0])} 💬
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Edit Profile Modal (Full Customization: Cover, Avatar, URL, FileReader, Bio, Theme, Anthem, Status)
+    let _editCoverTemp = null;
+    let _editAvatarTemp = null;
+
+    function openEditProfileModal() {
+      const me = currentUser();
+      _editCoverTemp = { type: me.coverType, value: me.coverValue };
+      _editAvatarTemp = { type: me.avatarType, value: me.avatarValue };
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+          <div class="bg-white dark:bg-zinc-900 w-full max-w-xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 max-h-[92vh] overflow-y-auto animate-fadeIn">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-accent-dyn"></i> Customize Your Profile</h3>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form onsubmit="saveProfileChanges(event)" class="space-y-4 text-sm">
+              <!-- Cover Photo Section -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Cover Banner (Preset, URL, or Upload)</label>
+                <div class="flex flex-wrap gap-2 mb-2">
+                  ${COVER_PRESETS.map(p => `
+                    <button type="button" onclick="_editCoverTemp={type:'preset',value:'${p.css}'}; showToast('Cover preset selected: ${p.label}','fa-image')" class="w-10 h-6 rounded-md shadow-sm border border-white/40 hover:scale-110 transition" style="background:${p.css};" title="${p.label}"></button>
+                  `).join('')}
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input name="coverUrl" type="url" placeholder="Or paste custom cover image URL..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none focus:ring-2 ring-accent-dyn" />
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-200 dark:bg-zinc-700 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90">
+                    <i class="fa-solid fa-upload"></i> Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="handleEditFile(this, 'cover')" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Avatar Section -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Profile Avatar (Color, URL, or Upload)</label>
+                <div class="flex flex-wrap gap-2 mb-2">
+                  ${AVATAR_COLORS.map(c => `
+                    <button type="button" onclick="_editAvatarTemp={type:'color',value:'${c}'}; showToast('Avatar color selected','fa-palette')" class="w-7 h-7 rounded-full shadow-sm border-2 border-white dark:border-zinc-800 hover:scale-110 transition" style="background:${c};"></button>
+                  `).join('')}
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input name="avatarUrl" type="url" placeholder="Or paste custom avatar image URL..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none focus:ring-2 ring-accent-dyn" />
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-200 dark:bg-zinc-700 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90">
+                    <i class="fa-solid fa-upload"></i> Upload
+                    <input type="file" accept="image/*" class="hidden" onchange="handleEditFile(this, 'avatar')" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Basic Info -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Display Name</label>
+                  <input name="name" value="${escapeHTML(me.name)}" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Location</label>
+                  <input name="location" value="${escapeHTML(me.location)}" placeholder="City, State" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Bio</label>
+                <textarea name="bio" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none">${escapeHTML(me.bio)}</textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Favorite Era</label>
+                  <select name="favEra" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none">
+                    ${ERAS.map(e => `<option value="${e.id}" ${me.favEra === e.id ? 'selected' : ''}>${e.emoji} ${e.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Theme Accent Color</label>
+                  <input name="accentColor" type="color" value="${escapeHTML(me.accentColor || '#ec4899')}" class="w-full h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Profile Anthem (Song + Artist)</label>
+                  <input name="anthem" value="${escapeHTML(me.anthem)}" placeholder="e.g. Style — Taylor Swift" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Swiftie Status</label>
+                  <input name="status" value="${escapeHTML(me.status)}" placeholder="e.g. Trading bracelets" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-accent-dyn shadow hover:opacity-90">Save Profile</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleEditFile(input, kind) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (kind === 'cover') _editCoverTemp = { type: 'image', value: ev.target.result };
+        if (kind === 'avatar') _editAvatarTemp = { type: 'image', value: ev.target.result };
+        showToast(`${kind === 'cover' ? 'Cover photo' : 'Avatar'} loaded! Click Save Profile.`, 'fa-check');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      const me = currentUser();
+      const f = e.target;
+      me.name = f.name.value.trim() || me.name;
+      me.location = f.location.value.trim();
+      me.bio = f.bio.value.trim();
+      me.favEra = f.favEra.value;
+      me.accentColor = f.accentColor.value;
+      me.anthem = f.anthem.value.trim();
+      me.status = f.status.value.trim();
+
+      if (f.coverUrl.value.trim()) {
+        me.coverType = 'image';
+        me.coverValue = f.coverUrl.value.trim();
+      } else if (_editCoverTemp) {
+        me.coverType = _editCoverTemp.type;
+        me.coverValue = _editCoverTemp.value;
+      }
+
+      if (f.avatarUrl.value.trim()) {
+        me.avatarType = 'image';
+        me.avatarValue = f.avatarUrl.value.trim();
+      } else if (_editAvatarTemp) {
+        me.avatarType = _editAvatarTemp.type;
+        me.avatarValue = _editAvatarTemp.value;
+      }
+
+      state.activeThemeEra = me.favEra;
+      saveState();
+      closeModal();
+      render();
+      showToast('Profile customized successfully! ✨', 'fa-wand-magic-sparkles');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    // =========================================================================
+    // 6. VIEW COMPONENTS
+    // =========================================================================
+    function renderAuthPage() {
+      const isSignup = state.authMode === 'signup';
+      return `
+        <div class="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-indigo-950/40">
+          <!-- Left Branding Panel -->
+          <div class="lg:w-1/2 flex flex-col justify-center px-8 sm:px-14 lg:px-20 py-12">
+            <div class="max-w-lg mx-auto lg:mx-0">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 border border-pink-200 dark:border-zinc-800 text-xs font-bold text-pink-600 dark:text-pink-400 shadow-sm mb-5">
+                <span>✨</span> The Social Network for Swifties
+              </div>
+              <h1 class="font-serif text-5xl sm:text-6xl font-bold tracking-tight bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent leading-tight">
+                SwiftieVerse
+              </h1>
+              <p class="mt-4 text-lg text-slate-600 dark:text-zinc-300 leading-relaxed">
+                Connect with Swifties across every Era. Customize your profile, share your favorite moments, swap friendship bracelets, and chat in real time.
+              </p>
+              <div class="mt-8 flex flex-wrap gap-2">
+                ${ERAS.slice(0, 6).map(e => `<span class="px-3 py-1 rounded-full text-xs font-semibold shadow-sm" style="background:${e.soft}; color:${e.dark};">${e.emoji} ${e.name}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Auth Card -->
+          <div class="lg:w-1/2 flex items-center justify-center px-4 pb-12 lg:py-12">
+            <div class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl p-7 shadow-2xl border border-slate-200/80 dark:border-zinc-800 animate-fadeIn">
+              ${isSignup ? `
+                <h2 class="text-2xl font-bold mb-1">Create your account</h2>
+                <p class="text-xs text-slate-500 mb-5">Join the community and claim your Era profile.</p>
+                <form onsubmit="handleSignup(event)" class="space-y-3.5 text-sm">
+                  <div class="grid grid-cols-2 gap-3">
+                    <input name="name" required placeholder="Full Name" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                    <input name="username" required placeholder="@username" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                  </div>
+                  <input name="email" type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                  <input name="password" type="password" required minlength="6" placeholder="Password (6+ characters)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-400 mb-1">Favorite Era</label>
+                      <select name="favEra" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none">
+                        ${ERAS.map(e => `<option value="${e.id}">${e.emoji} ${e.name}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-400 mb-1">Birthday</label>
+                      <input name="birthday" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs outline-none" />
+                    </div>
+                  </div>
+                  <button type="submit" class="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-pink-600 to-purple-600 shadow-lg hover:opacity-95 transition">Sign Up</button>
+                </form>
+                <p class="text-center text-xs text-slate-500 mt-5">
+                  Already have an account? <button onclick="state.authMode='login'; render();" class="font-bold text-pink-600 hover:underline">Log in</button>
+                </p>
+              ` : `
+                <h2 class="text-2xl font-bold mb-1">Log in to SwiftieVerse</h2>
+                <p class="text-xs text-slate-500 mb-5">Welcome back! Enter your details to continue.</p>
+                <form onsubmit="handleLogin(event)" class="space-y-3.5 text-sm">
+                  <input name="email" required placeholder="Email or username" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                  <input name="password" type="password" required placeholder="Password" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none focus:ring-2 ring-pink-500" />
+                  <button type="submit" class="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-pink-600 to-purple-600 shadow-lg hover:opacity-95 transition">Log In</button>
+                </form>
+                <div class="my-4 flex items-center gap-3 text-xs text-slate-400">
+                  <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-800"></div><span>OR</span><div class="flex-1 h-px bg-slate-200 dark:bg-zinc-800"></div>
+                </div>
+                <button onclick="loginDemo()" class="w-full py-2.5 rounded-xl font-semibold text-xs border border-purple-300 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-sparkles"></i> Quick Demo Login (Maya Lin)
+                </button>
+                <p class="text-center text-xs text-slate-500 mt-5">
+                  New to SwiftieVerse? <button onclick="state.authMode='signup'; render();" class="font-bold text-pink-600 hover:underline">Create new account</button>
+                </p>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPostCard(p, compact = false) {
+      const author = getUser(p.authorId);
+      const era = ERA_MAP[p.era] || ERA_MAP.lover;
+      const uid = state.currentUserId;
+      const totalReactions = Object.values(p.reactions).reduce((acc, arr) => acc + arr.length, 0);
+      const myReaction = Object.keys(p.reactions).find(k => p.reactions[k].includes(uid));
+      const isSaved = state.bookmarks.includes(p.id);
+      const isReposted = p.reposts.includes(uid);
+
+      return `
+        <article class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm ${compact ? 'p-3' : 'p-4 sm:p-5'} animate-fadeIn">
+          <!-- Post Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="goToPage('profile','${author.id}')">
+              ${renderAvatar(author, compact ? 'w-9 h-9 text-xs' : 'w-10 h-10 text-sm')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sm hover:underline truncate">${escapeHTML(author.name)}</span>
+                  <span class="text-xs text-slate-400 truncate hidden sm:inline">@${escapeHTML(author.username)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400">${timeAgo(p.createdAt)} · <i class="fa-solid ${p.privacy === 'Public' ? 'fa-earth-americas' : 'fa-user-group'} text-[10px]"></i> ${escapeHTML(p.privacy || 'Public')}</p>
+              </div>
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${era.soft}; color:${era.dark};">
+              ${era.emoji} ${era.name}
+            </span>
+          </div>
+
+          <!-- Content -->
+          <p class="mt-3 ${compact ? 'text-[13px]' : 'text-[14.5px]'} leading-relaxed whitespace-pre-wrap">${escapeHTML(p.content)}</p>
+          ${p.mood ? `<span class="inline-block mt-2 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">${escapeHTML(p.mood)}</span>` : ''}
+          ${p.image ? `<img src="${escapeHTML(p.image)}" alt="Post image" class="mt-3 w-full max-h-80 object-cover rounded-xl border border-slate-200 dark:border-zinc-800" />` : ''}
+
+          <!-- Counts -->
+          <div class="mt-3 pb-2 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between text-[11px] text-slate-400">
+            <span>${totalReactions} reaction${totalReactions !== 1 ? 's' : ''}</span>
+            <span>${p.comments.length} comment${p.comments.length !== 1 ? 's' : ''} · ${p.reposts.length} share${p.reposts.length !== 1 ? 's' : ''}</span>
+          </div>
+
+          <!-- Reaction Buttons -->
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs">
+            <div class="flex items-center gap-1">
+              ${REACTION_TYPES.map(r => `
+                <button onclick="reactToPost('${p.id}','${r.key}')" class="px-2 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition flex items-center gap-1 ${myReaction === r.key ? 'bg-slate-100 dark:bg-zinc-800 font-bold ' + r.color : 'text-slate-500'}">
+                  <span>${r.emoji}</span><span class="hidden sm:inline">${r.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="toggleRepost('${p.id}')" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition ${isReposted ? 'text-emerald-500 font-bold' : 'text-slate-500'}"><i class="fa-solid fa-share"></i></button>
+              <button onclick="toggleBookmark('${p.id}')" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition ${isSaved ? 'text-amber-500' : 'text-slate-500'}"><i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i></button>
+            </div>
+          </div>
+
+          <!-- Comments -->
+          <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+            ${p.comments.map(c => {
+              const cu = getUser(c.authorId);
+              return `
+                <div class="flex items-start gap-2 text-xs">
+                  ${renderAvatar(cu, 'w-7 h-7 text-[10px]')}
+                  <div class="bg-slate-100 dark:bg-zinc-800/80 rounded-2xl px-3 py-1.5 flex-1">
+                    <span class="font-bold cursor-pointer hover:underline" onclick="goToPage('profile','${cu.id}')">${escapeHTML(cu.name)}</span>
+                    <span class="text-slate-400 text-[10px] ml-1">${escapeHTML(c.time)}</span>
+                    <p class="text-slate-700 dark:text-zinc-300 mt-0.5">${escapeHTML(c.text)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <form onsubmit="addComment(event,'${p.id}')" class="flex gap-2 pt-1">
+              ${renderAvatar(currentUser(), 'w-7 h-7 text-[10px]')}
+              <input type="text" placeholder="Write a comment..." required class="flex-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-xs outline-none focus:ring-1 ring-accent-dyn" />
+              <button type="submit" class="px-3 py-1.5 rounded-full bg-accent-dyn text-white text-xs font-semibold hover:opacity-90">Send</button>
+            </form>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderComposer(compact = false) {
+      const me = currentUser();
+      return `
+        <form onsubmit="createPost(event)" class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm ${compact ? 'p-3' : 'p-4'} space-y-3">
+          <div class="flex gap-3">
+            ${renderAvatar(me, 'w-10 h-10 text-sm')}
+            <textarea name="content" rows="${compact ? '2' : '2'}" placeholder="What's on your mind, ${escapeHTML(me.name.split(' ')[0])}?" class="flex-1 bg-slate-100 dark:bg-zinc-800 rounded-2xl px-3.5 py-2.5 text-sm outline-none resize-none focus:ring-2 ring-accent-dyn"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select name="era" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 font-medium outline-none">
+                ${ERAS.map(e => `<option value="${e.id}" ${me.favEra === e.id ? 'selected' : ''}>${e.emoji} ${e.name}</option>`).join('')}
+              </select>
+              <select name="mood" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none ${compact ? 'hidden' : ''}">
+                <option value="">Mood</option>
+                <option value="Dreamy 💜">Dreamy 💜</option>
+                <option value="Cozy 🪩">Cozy 🪩</option>
+                <option value="Bejeweled ✨">Bejeweled ✨</option>
+                <option value="3AM Vibe 🌙">3AM Vibe 🌙</option>
+              </select>
+              <select name="privacy" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 outline-none ${compact ? 'hidden' : ''}">
+                <option value="Public">🌍 Public</option>
+                <option value="Friends">👥 Friends</option>
+              </select>
+              <label class="cursor-pointer text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1">
+                <i class="fa-solid fa-image text-emerald-500"></i> Photo
+                <input type="file" accept="image/*" class="hidden" onchange="handlePostImageUpload(this)" />
+              </label>
+            </div>
+            <button type="submit" class="px-5 py-1.5 rounded-xl text-xs font-bold text-white bg-accent-dyn shadow hover:opacity-90">Post</button>
+          </div>
+          <input name="imageUrl" type="url" placeholder="Optional: paste image URL..." class="w-full px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-zinc-800/60 text-[11px] outline-none ${compact ? 'hidden' : ''}" />
+        </form>
+      `;
+    }
+
+    function renderFeedPage(compact = false) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filteredPosts = state.posts.filter(p => {
+        const u = getUser(p.authorId);
+        const eraOk = state.selectedEraFilter === 'all' || p.era === state.selectedEraFilter;
+        const qOk = !q || p.content.toLowerCase().includes(q) || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q);
+        return eraOk && qOk;
+      });
+
+      return `
+        <div class="space-y-4">
+          <!-- Stories / Era Vibes Strip -->
+          <div class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+            ${state.stories.map(s => {
+              const u = getUser(s.userId);
+              const era = ERA_MAP[s.era] || ERA_MAP.lover;
+              return `
+                <button onclick="openStoryModal('${s.id}')" class="shrink-0 w-24 h-36 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm hover:scale-[1.03] transition relative overflow-hidden" style="background:${era.grad};">
+                  ${renderAvatar(u, 'w-8 h-8 text-[10px]', 'ring-2 ring-white')}
+                  <div>
+                    <p class="text-[11px] font-bold leading-tight drop-shadow">${escapeHTML(u.name.split(' ')[0])}</p>
+                    <p class="text-[9px] opacity-90 truncate">${escapeHTML(s.caption)}</p>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${renderComposer(compact)}
+
+          <!-- Era Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="state.selectedEraFilter='all'; render();" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold ${state.selectedEraFilter === 'all' ? 'bg-accent-dyn text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800'}">All Eras</button>
+            ${ERAS.map(e => `
+              <button onclick="state.selectedEraFilter='${e.id}'; render();" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold ${state.selectedEraFilter === e.id ? 'text-white' : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800'}" style="${state.selectedEraFilter === e.id ? `background:${e.color};` : ''}">${e.emoji} ${e.name}</button>
+            `).join('')}
+          </div>
+
+          ${filteredPosts.length === 0 ? `<div class="bg-white dark:bg-zinc-900 rounded-2xl p-8 text-center text-sm text-slate-400">No posts match your search or filter.</div>` : filteredPosts.map(p => renderPostCard(p, compact)).join('')}
+        </div>
+      `;
+    }
+
+    function renderProfilePage(compact = false) {
+      const me = currentUser();
+      const user = getUser(state.viewingProfileId);
+      const isMe = user.id === me.id;
+      const isFriend = me.friends.includes(user.id);
+      const era = ERA_MAP[user.favEra] || ERA_MAP.lover;
+      const userPosts = state.posts.filter(p => p.authorId === user.id);
+      const userPhotos = userPosts.filter(p => p.image);
+      const coverStyle = user.coverType === 'image' ? `background-image:url('${user.coverValue}'); background-size:cover; background-position:center;` : `background:${user.coverValue || era.grad};`;
+
+      return `
+        <div class="space-y-4 animate-fadeIn">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+            <!-- Cover Banner -->
+            <div class="h-44 sm:h-52 w-full relative" style="${coverStyle}"></div>
+
+            <!-- Avatar & Actions -->
+            <div class="px-5 pb-4">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 sm:-mt-14 gap-3 mb-3">
+                ${renderAvatar(user, 'w-24 h-24 sm:w-28 sm:h-28 text-3xl', 'border-4 border-white dark:border-zinc-900 shadow-lg')}
+                <div class="flex flex-wrap gap-2">
+                  ${isMe ? `
+                    <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-xl bg-accent-dyn text-white text-xs font-bold shadow hover:opacity-90 flex items-center gap-1.5">
+                      <i class="fa-solid fa-pen"></i> Edit Profile
+                    </button>
+                  ` : `
+                    <button onclick="toggleFriend('${user.id}')" class="px-4 py-2 rounded-xl text-xs font-bold shadow ${isFriend ? 'bg-slate-200 dark:bg-zinc-800' : 'bg-accent-dyn text-white'}">
+                      <i class="fa-solid ${isFriend ? 'fa-user-check' : 'fa-user-plus'} mr-1"></i> ${isFriend ? 'Friends' : 'Add Friend'}
+                    </button>
+                    <button onclick="goToPage('messages','${user.id}')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-zinc-700">
+                      <i class="fa-solid fa-message mr-1"></i> Message
+                    </button>
+                  `}
+                </div>
+              </div>
+
+              <h2 class="text-2xl font-bold leading-tight">${escapeHTML(user.name)}</h2>
+              <p class="text-xs text-slate-400">@${escapeHTML(user.username)} · ${user.friends.length} friends · Joined ${escapeHTML(user.joined)}</p>
+              <p class="mt-2 text-sm text-slate-700 dark:text-zinc-200">${escapeHTML(user.bio)}</p>
+
+              <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-full font-semibold" style="background:${era.soft}; color:${era.dark};">${era.emoji} ${era.name} Era</span>
+                ${user.status ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800">${escapeHTML(user.status)}</span>` : ''}
+                ${user.location ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800"><i class="fa-solid fa-location-dot mr-1 text-accent-dyn"></i>${escapeHTML(user.location)}</span>` : ''}
+                ${user.anthem ? `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800"><i class="fa-solid fa-music mr-1 text-accent-dyn"></i>${escapeHTML(user.anthem)}</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Profile Tabs -->
+            <div class="flex border-t border-slate-100 dark:border-zinc-800 text-xs font-bold px-3">
+              ${['posts', 'about', 'friends', 'photos'].map(tab => `
+                <button onclick="state.profileTab='${tab}'; render();" class="px-4 py-3 capitalize border-b-2 transition ${state.profileTab === tab ? 'border-accent-dyn text-accent-dyn' : 'border-transparent text-slate-500'}">${tab}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.profileTab === 'posts' ? `
+            ${isMe ? renderComposer(compact) : ''}
+            <div class="space-y-4">
+              ${userPosts.length === 0 ? `<div class="bg-white dark:bg-zinc-900 rounded-2xl p-8 text-center text-xs text-slate-400">No posts yet.</div>` : userPosts.map(p => renderPostCard(p, compact)).join('')}
+            </div>
+          ` : ''}
+
+          ${state.profileTab === 'about' ? `
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 space-y-3 text-sm">
+              <h3 class="font-bold">About ${escapeHTML(user.name)}</h3>
+              <p><i class="fa-solid fa-heart text-accent-dyn w-5"></i> Favorite Era: <strong>${era.emoji} ${era.name}</strong></p>
+              <p><i class="fa-solid fa-music text-accent-dyn w-5"></i> Anthem: <strong>${escapeHTML(user.anthem || 'Not set')}</strong></p>
+              <p><i class="fa-solid fa-location-dot text-accent-dyn w-5"></i> Lives in: <strong>${escapeHTML(user.location || 'Not set')}</strong></p>
+              <p><i class="fa-solid fa-calendar text-accent-dyn w-5"></i> Joined: <strong>${escapeHTML(user.joined)}</strong></p>
+            </div>
+          ` : ''}
+
+          ${state.profileTab === 'friends' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${user.friends.map(fid => {
+                const f = getUser(fid);
+                return `
+                  <div onclick="goToPage('profile','${f.id}')" class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200 dark:border-zinc-800 text-center cursor-pointer hover:shadow-md transition">
+                    ${renderAvatar(f, 'w-14 h-14 text-lg mx-auto mb-2')}
+                    <p class="font-bold text-sm truncate">${escapeHTML(f.name)}</p>
+                    <p class="text-[11px] text-slate-400 truncate">@${escapeHTML(f.username)}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${state.profileTab === 'photos' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${userPhotos.length === 0 ? `<div class="col-span-full bg-white dark:bg-zinc-900 rounded-2xl p-8 text-center text-xs text-slate-400">No photos posted yet.</div>` : userPhotos.map(p => `<img src="${escapeHTML(p.image)}" class="w-full h-40 object-cover rounded-2xl border border-slate-200 dark:border-zinc-800" />`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderMessagesPage(compact = false) {
+      const me = currentUser();
+      const chatPartners = state.users.filter(u => u.id !== me.id);
+      const activeUser = getUser(state.activeChatUserId || chatPartners[0].id);
+      const convo = state.messages.filter(m => (m.from === me.id && m.to === activeUser.id) || (m.from === activeUser.id && m.to === me.id));
+
+      return `
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden flex flex-col ${compact ? 'h-[600px]' : 'md:flex-row h-[640px]'} animate-fadeIn">
+          <!-- Left Conversations List -->
+          <div class="${compact ? 'h-28 border-b overflow-x-auto flex gap-2 p-2' : 'md:w-72 border-b md:border-b-0 md:border-r overflow-y-auto p-3 space-y-1'} border-slate-200 dark:border-zinc-800 shrink-0">
+            ${!compact ? `<h3 class="font-bold text-base px-2 mb-2">Chats</h3>` : ''}
+            ${chatPartners.map(u => {
+              const unread = state.messages.filter(m => m.from === u.id && m.to === me.id && !m.read).length;
+              const lastMsg = [...state.messages].reverse().find(m => (m.from === me.id && m.to === u.id) || (m.from === u.id && m.to === me.id));
+              const active = u.id === activeUser.id;
+              return `
+                <button onclick="state.activeChatUserId='${u.id}'; markChatRead('${u.id}'); saveState(); render();" class="${compact ? 'shrink-0 w-16 flex-col text-center' : 'w-full text-left'} flex items-center gap-2.5 p-2 rounded-xl transition ${active ? 'bg-accent-soft-dyn text-accent-dyn' : 'hover:bg-slate-100 dark:hover:bg-zinc-800'}">
+                  <div class="relative shrink-0">
+                    ${renderAvatar(u, compact ? 'w-10 h-10 text-xs' : 'w-10 h-10 text-sm')}
+                    ${u.online ? `<span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-zinc-900"></span>` : ''}
+                  </div>
+                  ${compact ? `<span class="text-[10px] font-semibold truncate w-full">${escapeHTML(u.name.split(' ')[0])}</span>` : `
+                    <div class="flex-1 min-w-0">
+                      <div class="flex justify-between items-center">
+                        <span class="font-bold text-xs truncate">${escapeHTML(u.name)}</span>
+                        ${unread > 0 ? `<span class="bg-accent-dyn text-white text-[10px] font-bold px-1.5 rounded-full">${unread}</span>` : ''}
+                      </div>
+                      <p class="text-[11px] text-slate-400 truncate">${lastMsg ? escapeHTML(lastMsg.text) : 'Say hi! 👋'}</p>
+                    </div>
+                  `}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Right Chat Window -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+              <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage('profile','${activeUser.id}')">
+                ${renderAvatar(activeUser, 'w-9 h-9 text-xs')}
+                <div>
+                  <p class="font-bold text-sm leading-tight">${escapeHTML(activeUser.name)}</p>
+                  <p class="text-[10px] ${activeUser.online ? 'text-emerald-500' : 'text-slate-400'}">${activeUser.online ? 'Active now' : 'Offline'}</p>
+                </div>
+              </div>
+              <div class="flex gap-1">
+                ${['💜','✨','😭','🐍'].map(em => `<button onclick="sendQuickReaction('${activeUser.id}','${em}')" class="w-7 h-7 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-xs">${em}</button>`).join('')}
+              </div>
+            </div>
+
+            <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/60 dark:bg-zinc-950/40">
+              ${convo.length === 0 ? `<p class="text-center text-xs text-slate-400 mt-10">No messages yet. Say hello to ${escapeHTML(activeUser.name)}!</p>` : convo.map(m => {
+                const mine = m.from === me.id;
+                return `
+                  <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[75%] px-3.5 py-2 rounded-2xl text-xs shadow-sm ${mine ? 'bg-accent-dyn text-white rounded-br-md' : 'bg-white dark:bg-zinc-800 rounded-bl-md'}">
+                      <p class="leading-relaxed">${escapeHTML(m.text)}</p>
+                      <p class="text-[9px] mt-1 opacity-70 ${mine ? 'text-right' : ''}">${escapeHTML(m.time)} ${mine ? '· ✓' : ''}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <form onsubmit="sendMessage(event,'${activeUser.id}')" class="p-3 border-t border-slate-200 dark:border-zinc-800 flex gap-2">
+              <input type="text" placeholder="Message ${escapeHTML(activeUser.name.split(' ')[0])}..." required class="flex-1 px-4 py-2 rounded-full bg-slate-100 dark:bg-zinc-800 text-xs outline-none focus:ring-2 ring-accent-dyn" />
+              <button type="submit" class="px-4 py-2 rounded-full bg-accent-dyn text-white text-xs font-bold hover:opacity-90">Send</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFriendsPage() {
+      const me = currentUser();
+      const requests = me.friendRequests.map(id => getUser(id));
+      const myFriends = me.friends.map(id => getUser(id));
+      const suggestions = state.users.filter(u => u.id !== me.id && !me.friends.includes(u.id) && !me.friendRequests.includes(u.id));
+
+      return `
+        <div class="space-y-5 animate-fadeIn">
+          ${requests.length > 0 ? `
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800">
+              <h3 class="font-bold text-base mb-3">Friend Requests (${requests.length})</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${requests.map(u => `
+                  <div class="p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage('profile','${u.id}')">
+                      ${renderAvatar(u, 'w-11 h-11 text-sm')}
+                      <div>
+                        <p class="font-bold text-sm">${escapeHTML(u.name)}</p>
+                        <p class="text-[11px] text-slate-400">${ERA_MAP[u.favEra]?.emoji || '✨'} ${ERA_MAP[u.favEra]?.name || ''}</p>
+                      </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button onclick="toggleFriend('${u.id}')" class="px-3 py-1.5 rounded-xl bg-accent-dyn text-white text-xs font-bold">Accept</button>
+                      <button onclick="declineFriendRequest('${u.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold">Decline</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800">
+            <h3 class="font-bold text-base mb-3">Your Friends (${myFriends.length})</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${myFriends.map(u => `
+                <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-800 text-center">
+                  <div class="cursor-pointer" onclick="goToPage('profile','${u.id}')">
+                    ${renderAvatar(u, 'w-14 h-14 text-lg mx-auto mb-2')}
+                    <p class="font-bold text-sm truncate">${escapeHTML(u.name)}</p>
+                    <p class="text-[11px] text-slate-400 truncate">@${escapeHTML(u.username)}</p>
+                  </div>
+                  <button onclick="goToPage('messages','${u.id}')" class="mt-2.5 w-full py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-zinc-700">Message</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800">
+            <h3 class="font-bold text-base mb-3">Swifties You May Know</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${suggestions.map(u => `
+                <div class="p-3 rounded-2xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToPage('profile','${u.id}')">
+                    ${renderAvatar(u, 'w-11 h-11 text-sm')}
+                    <div>
+                      <p class="font-bold text-sm">${escapeHTML(u.name)}</p>
+                      <p class="text-[11px] text-slate-400">${ERA_MAP[u.favEra]?.emoji || ''} ${ERA_MAP[u.favEra]?.name || ''}</p>
+                    </div>
+                  </div>
+                  <button onclick="toggleFriend('${u.id}')" class="px-3.5 py-1.5 rounded-xl bg-accent-dyn text-white text-xs font-bold">Add Friend</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotificationsPage() {
+      return `
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-slate-200 dark:border-zinc-800 shadow-sm animate-fadeIn">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold">Notifications</h2>
+            <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-accent-dyn hover:underline">Mark all as read</button>
+          </div>
+          <div class="space-y-2">
+            ${state.notifications.map(n => `
+              <button onclick="n_read('${n.id}'); goToPage('${n.link}','${n.targetId || ''}')" class="w-full text-left p-3 rounded-2xl flex items-center gap-3 transition ${n.read ? 'hover:bg-slate-50 dark:hover:bg-zinc-800/50' : 'bg-accent-soft-dyn/60 dark:bg-zinc-800'}">
+                <div class="w-9 h-9 rounded-full bg-white dark:bg-zinc-900 shadow-sm flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${n.icon} ${n.color}"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs ${n.read ? '' : 'font-bold'}">${escapeHTML(n.text)}</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${escapeHTML(n.time)}</p>
+                </div>
+                ${!n.read ? `<span class="w-2.5 h-2.5 rounded-full bg-accent-dyn shrink-0"></span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function n_read(id) {
+      const n = state.notifications.find(x => x.id === id);
+      if (n) n.read = true;
+      saveState();
+    }
+
+    // =========================================================================
+    // 7. MASTER RENDER
+    // =========================================================================
+    function renderActivePage(compact = false) {
+      if (state.activePage === 'feed') return renderFeedPage(compact);
+      if (state.activePage === 'profile') return renderProfilePage(compact);
+      if (state.activePage === 'messages') return renderMessagesPage(compact);
+      if (state.activePage === 'friends') return renderFriendsPage();
+      if (state.activePage === 'notifications') return renderNotificationsPage();
+      return renderFeedPage(compact);
+    }
+
+    function render() {
+      applyTheme();
+      const root = document.getElementById('app');
+
+      if (!currentUser()) {
+        root.innerHTML = renderAuthPage();
+        return;
+      }
+
+      const me = currentUser();
+      const unreadNotifs = state.notifications.filter(n => !n.read).length;
+      const unreadMsgs = state.messages.filter(m => m.to === me.id && !m.read).length;
+
+      const navTabs = [
+        { id: 'feed',          icon: 'fa-house',       label: 'Home',          badge: 0 },
+        { id: 'friends',       icon: 'fa-user-group',  label: 'Friends',       badge: me.friendRequests.length },
+        { id: 'messages',      icon: 'fa-message',     label: 'Messages',      badge: unreadMsgs },
+        { id: 'notifications', icon: 'fa-bell',        label: 'Alerts',        badge: unreadNotifs },
+        { id: 'profile',       icon: 'fa-user',        label: 'Profile',       badge: 0 },
+      ];
+
+      if (state.mobileView) {
+        root.innerHTML = `
+          <div class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-200 to-slate-100 dark:from-zinc-950 dark:to-zinc-900">
+            <div class="mb-4 flex items-center gap-2">
+              <button onclick="toggleMobileView()" class="px-4 py-2 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow text-xs font-bold flex items-center gap-2">
+                <i class="fa-solid fa-desktop text-accent-dyn"></i> Back to Desktop View
+              </button>
+              <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow flex items-center justify-center text-xs">
+                <i class="fa-solid ${state.darkMode ? 'fa-sun text-amber-400' : 'fa-moon text-indigo-500'}"></i>
+              </button>
+            </div>
+            <div class="phone-frame bg-[#f0f2f5] dark:bg-zinc-950">
+              <div class="phone-notch"><div class="w-12 h-1 rounded-full bg-zinc-700"></div></div>
+              <header class="pt-7 pb-2.5 px-4 bg-white dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+                <span class="font-serif font-bold text-lg text-accent-dyn">SwiftieVerse</span>
+                <button onclick="logout()" class="text-[11px] font-semibold text-slate-500 hover:text-rose-500">Log out</button>
+              </header>
+              <main class="flex-1 overflow-y-auto p-3 pb-6">${renderActivePage(true)}</main>
+              <nav class="h-14 bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-around px-1">
+                ${navTabs.map(t => `
+                  <button onclick="goToPage('${t.id}')" class="relative flex flex-col items-center gap-0.5 px-2 py-1 ${state.activePage === t.id ? 'text-accent-dyn' : 'text-slate-400'}">
+                    <i class="fa-solid ${t.icon} text-sm"></i>
+                    <span class="text-[9px] font-semibold">${t.label}</span>
+                    ${t.badge > 0 ? `<span class="absolute top-0 right-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[9px] flex items-center justify-center font-bold">${t.badge}</span>` : ''}
+                  </button>
+                `).join('')}
+              </nav>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // DESKTOP 3-COLUMN FACEBOOK LAYOUT
+      root.innerHTML = `
+        <!-- Sticky Top Bar -->
+        <header class="sticky top-0 z-40 h-14 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border-b border-slate-200 dark:border-zinc-800 px-3 sm:px-5 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2.5 flex-1 max-w-xs">
+            <button onclick="goToPage('feed')" class="w-9 h-9 rounded-full bg-accent-dyn text-white flex items-center justify-center shrink-0 shadow">
+              <i class="fa-solid fa-sparkles"></i>
+            </button>
+            <div class="relative flex-1 hidden sm:block">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="top-search-input" type="text" value="${escapeHTML(state.searchQuery)}" oninput="handleSearch(this.value)" placeholder="Search SwiftieVerse..." class="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#f0f2f5] dark:bg-zinc-800 text-xs outline-none focus:ring-2 ring-accent-dyn" />
+            </div>
+          </div>
+
+          <nav class="hidden md:flex items-center gap-1">
+            ${navTabs.map(t => `
+              <button onclick="goToPage('${t.id}')" class="relative px-5 py-2.5 rounded-xl transition flex items-center gap-2 text-xs font-bold ${state.activePage === t.id ? 'text-accent-dyn bg-accent-soft-dyn/60' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800'}">
+                <i class="fa-solid ${t.icon} text-sm"></i>
+                <span class="hidden lg:inline">${t.label}</span>
+                ${t.badge > 0 ? `<span class="absolute top-1 right-2 px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-bold">${t.badge}</span>` : ''}
+              </button>
+            `).join('')}
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMobileView()" title="Mobile App View" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button text-accent-dyn"></i><span class="hidden sm:inline">App View</span>
+            </button>
+            <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-xs">
+              <i class="fa-solid ${state.darkMode ? 'fa-sun text-amber-400' : 'fa-moon text-indigo-500'}"></i>
+            </button>
+            <button onclick="logout()" title="Log Out" class="px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition">
+              Log out
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Body -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-5 flex gap-6">
+          <!-- Left Sidebar -->
+          <aside class="hidden lg:block w-64 shrink-0 sticky top-20 self-start space-y-4">
+            <div onclick="goToPage('profile','${me.id}')" class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 flex items-center gap-3 cursor-pointer hover:shadow-md transition">
+              ${renderAvatar(me, 'w-11 h-11 text-sm')}
+              <div class="min-w-0">
+                <p class="font-bold text-sm truncate">${escapeHTML(me.name)}</p>
+                <p class="text-[11px] text-slate-400 truncate">@${escapeHTML(me.username)}</p>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800 space-y-2">
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Era Theme Switcher</h4>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${ERAS.map(e => `
+                  <button onclick="setEraTheme('${e.id}')" class="px-2 py-1.5 rounded-xl text-[11px] font-semibold text-left transition flex items-center gap-1 ${state.activeThemeEra === e.id ? 'text-white shadow-sm' : 'bg-slate-50 dark:bg-zinc-800 hover:opacity-85'}" style="${state.activeThemeEra === e.id ? `background:${e.color};` : ''}">
+                    <span>${e.emoji}</span><span class="truncate">${e.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </aside>
+
+          <!-- Center Column -->
+          <main class="flex-1 min-w-0 ${state.activePage === 'messages' ? 'max-w-4xl' : 'max-w-2xl mx-auto'}">
+            ${renderActivePage(false)}
+          </main>
+
+          <!-- Right Sidebar (Contacts / Online Friends) -->
+          <aside class="hidden xl:block w-64 shrink-0 sticky top-20 self-start space-y-4">
+            <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-slate-200/80 dark:border-zinc-800">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Contacts</h4>
+              <div class="space-y-2">
+                ${state.users.filter(u => u.id !== me.id).map(u => `
+                  <button onclick="goToPage('messages','${u.id}')" class="w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition text-left">
+                    <div class="relative">
+                      ${renderAvatar(u, 'w-8 h-8 text-xs')}
+                      ${u.online ? `<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-zinc-900"></span>` : ''}
+                    </div>
+                    <span class="text-xs font-semibold truncate">${escapeHTML(u.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Mobile Bottom Nav (Small screens when not in simulator) -->
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white dark:bg-zinc-900 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-around z-40">
+          ${navTabs.map(t => `
+            <button onclick="goToPage('${t.id}')" class="flex flex-col items-center gap-0.5 ${state.activePage === t.id ? 'text-accent-dyn' : 'text-slate-400'}">
+              <i class="fa-solid ${t.icon} text-sm"></i>
+              <span class="text-[9px] font-semibold">${t.label}</span>
+            </button>
+          `).join('')}
+        </nav>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
