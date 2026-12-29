@@ -138,20 +138,22 @@
 
     // Curated Taylor Swift profile songs spanning all 12 eras (with Web Audio API synth chords)
     const PROFILE_SONGS = [
-      { id: 'tim_mcgraw',   title: 'Tim McGraw',            era: 'debut',      notes: [261.63, 329.63, 392.00, 440.00] },
-      { id: 'love_story',   title: 'Love Story (TV)',       era: 'fearless',   notes: [293.66, 369.99, 440.00, 587.33] },
-      { id: 'enchanted',    title: 'Enchanted (TV)',        era: 'speaknow',   notes: [329.63, 415.30, 493.88, 659.25] },
-      { id: 'all_too_well', title: 'All Too Well (10 Min)', era: 'red',        notes: [261.63, 329.63, 392.00, 523.25] },
-      { id: 'style',        title: 'Style (TV)',            era: '1989',       notes: [293.66, 349.23, 440.00, 523.25] },
-      { id: 'getaway_car',  title: 'Getaway Car',           era: 'reputation', notes: [261.63, 329.63, 392.00, 493.88] },
-      { id: 'cruel_summer', title: 'Cruel Summer',          era: 'lover',      notes: [220.00, 277.18, 329.63, 440.00] },
-      { id: 'august',       title: 'august',                era: 'folklore',   notes: [261.63, 329.63, 392.00, 493.88] },
-      { id: 'willow',       title: 'willow',                era: 'evermore',   notes: [220.00, 261.63, 329.63, 392.00] },
-      { id: 'maroon',       title: 'Maroon',                era: 'midnights',  notes: [261.63, 329.63, 392.00, 440.00] },
-      { id: 'fortnight',    title: 'Fortnight',             era: 'ttpd',       notes: [246.94, 293.66, 369.99, 493.88] },
-      { id: 'showgirl',     title: 'The Life of a Showgirl',era: 'tloas',      notes: [329.63, 392.00, 493.88, 659.25] },
-    ];
-    const SONG_MAP = Object.fromEntries(PROFILE_SONGS.map(s => [s.id, s]));
+  { id: 'tim_mcgraw',   title: 'Tim McGraw',            era: 'debut',      src: 'tim-mcgraw.mp3' },
+  { id: 'love_story',   title: 'Love Story (TV)',       era: 'fearless',   src: 'audio/love_story.mp3' },
+  { id: 'enchanted',    title: 'Enchanted (TV)',        era: 'speaknow',   src: 'audio/enchanted.mp3' },
+  { id: 'all_too_well', title: 'All Too Well (10 Min)', era: 'red',        src: 'audio/all_too_well.mp3' },
+  { id: 'style',        title: 'Style (TV)',            era: '1989',       src: 'audio/style.mp3' },
+  { id: 'getaway_car',  title: 'Getaway Car',           era: 'reputation', src: 'audio/getaway_car.mp3' },
+  { id: 'cruel_summer', title: 'Cruel Summer',          era: 'lover',      src: 'audio/cruel_summer.mp3' },
+  { id: 'august',       title: 'august',                era: 'folklore',   src: 'audio/august.mp3' },
+  { id: 'willow',       title: 'willow',                era: 'evermore',   src: 'audio/willow.mp3' },
+  { id: 'maroon',       title: 'Maroon',                era: 'midnights',  src: 'audio/maroon.mp3' },
+  { id: 'fortnight',    title: 'Fortnight',             era: 'ttpd',       src: 'audio/fortnight.mp3' },
+  { id: 'showgirl',     title: 'Father Figure',         era: 'tloas',      src: 'father-figure.mp3' },
+];
+
+const SONG_MAP = Object.fromEntries(PROFILE_SONGS.map(s => [s.id, s]));
+
 
     // =========================================================================
     // 2. WEB AUDIO SYNTH PLAYER FOR PROFILE SONGS
